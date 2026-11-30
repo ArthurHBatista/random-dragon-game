@@ -8,7 +8,7 @@
 </head>
 <body>
   <main class="container-jogo">
-    <!-- Cabeçalho com status do jogador -->
+    <!-- Cabeçalho HUD -->
     <header class="barra-topo">
       <div class="info-bloco">
         <span class="rotulo">VIDAS</span>
@@ -16,7 +16,7 @@
       </div>
       <div class="info-bloco">
         <span class="rotulo">FASE & BIOMA</span>
-        <span id="fase-texto" class="valor">1 / 6 (0%)</span>
+        <span id="fase-texto" class="valor">1/6 • Cidadela Rúnica (0%)</span>
       </div>
       <div class="info-bloco">
         <span class="rotulo">COMBO</span>
@@ -31,30 +31,30 @@
       </button>
     </header>
 
-    <!-- Palco Pixel Art 16-Bit em Alta Densidade (640x300 -> 1280x600) -->
+    <!-- Palco Pixel Art 16-Bit (640x300 -> 1280x600) -->
     <section class="palco-wrapper">
       <canvas id="tela-jogo" width="1280" height="600" aria-label="Tela do jogo MetalDragon"></canvas>
 
       <div id="feedback-banner" class="feedback-banner oculto" role="status" aria-live="polite"></div>
 
-      <!-- Tela inicial -->
+      <!-- Tela Inicial -->
       <div id="tela-inicio" class="sobreposicao">
         <h1>🐉 METAL DRAGON 🎸</h1>
         <p class="subtitulo">
-          Atravesse a Cidadela das Runas, a Fortaleza do Crânio Dracônico e o Monte Vulcânico em 6 fases longas de pixel art 16-bit!
+          Atravesse 6 fases longas pela Cidadela Rúnica, Fortaleza Dracônica e Monte Vulcânico, derrotando guardiões no ritmo do rock!
         </p>
         <ul class="regras-rapidas">
           <li>⬅️➡️ <strong>MOVER:</strong> Setas Esquerda/Direita ou teclas A / D</li>
           <li>⬆️ <strong>PULAR:</strong> Seta para cima, W ou Espaço</li>
-          <li>🔥 <strong>ATAQUE NO RITMO:</strong> Enter, F ou J (acerte na zona verde!)</li>
-          <li>⚡ <strong>ESQUIVA / DASH:</strong> Shift ou K (atravessa ataques e ganha impulso)</li>
+          <li>🔥 <strong>ATAQUE NO RITMO:</strong> Enter, F ou J (acerte na zona ciano!)</li>
+          <li>⚡ <strong>ESQUIVA / DASH:</strong> Shift ou K (atravessa flechas e inimigos)</li>
         </ul>
         <button id="botao-comecar" class="botao-principal" type="button">
           🤘 COMEÇAR SHOW
         </button>
       </div>
 
-      <!-- Tela final -->
+      <!-- Tela Final -->
       <div id="tela-fim" class="sobreposicao oculto">
         <h2 id="titulo-fim">FIM DE JOGO</h2>
         <p id="mensagem-fim" class="subtitulo"></p>
@@ -65,7 +65,7 @@
       </div>
     </section>
 
-    <!-- Barra de ritmo musical -->
+    <!-- Barra de Ritmo Musical -->
     <section class="painel-ritmo" aria-label="Medidor de ritmo do ataque">
       <div class="ritmo-topo">
         <span>🎸 BATIDA DO ROCK (Acerte no centro para Solo Crítico!)</span>
@@ -77,7 +77,7 @@
       </div>
     </section>
 
-    <!-- Controles na tela -->
+    <!-- Controles Touch / Clique -->
     <footer class="controles-touch">
       <div class="grupo-direcao">
         <button id="btn-esq" class="botao-acao botao-dir" type="button" aria-label="Andar para esquerda">⬅️</button>

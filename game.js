@@ -1,24 +1,16 @@
 // ============================================================
 // METAL DRAGON - Edição 16-Bit Alta Densidade (640x300 -> 1280x600)
-// Cenários:
-//   Fases 1-2: Cidadela das Runas Roxas (Céu Nublado + Runas em Brasa)
-//   Fases 3-4: Fortaleza do Crânio Dracônico (Gótico + Cachoeiras + Estandartes)
-//   Fases 5-6: Monte Vulcânico em Erupção (Lava Rubra + Silhuetas Negras)
-// Dragão Serpentino com Dithering Ciano/Verde-Menta/Lima + Barriga Roxa/Bronze
-// Autor: Arthur ("Thurzin") - Turma 8C
+// Biomas: Cidadela Rúnica, Fortaleza Dracônica e Monte Vulcânico
 // ============================================================
 
 const canvas = document.getElementById("tela-jogo");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-// Grade interna de 640x300 pixels ampliada 2x no canvas (1280x600)
-// Muito mais pixels por sprite e cenário, mantendo nitidez 16-bit!
 const LARGURA_TELA = 640;
 const ALTURA_TELA = 300;
 const ESCALA_PIXEL = 2;
 
-// Elementos da UI
 const vidasTexto = document.getElementById("vidas-texto");
 const faseTexto = document.getElementById("fase-texto");
 const comboTexto = document.getElementById("combo-texto");
@@ -33,7 +25,6 @@ const resumoPontos = document.getElementById("resumo-pontos");
 const marcadorRitmo = document.getElementById("marcador-ritmo");
 const zonaAlvo = document.getElementById("zona-alvo");
 
-// Botões
 const botaoComecar = document.getElementById("botao-comecar");
 const botaoReiniciar = document.getElementById("botao-reiniciar");
 const botaoTema = document.getElementById("botao-tema");
@@ -45,14 +36,12 @@ const btnAtacar = document.getElementById("btn-atacar");
 
 const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Constantes do mundo
 const TOTAL_FASES = 6;
 const PONTOS_MAXIMOS = 4000;
 const CHAO_Y = 258;
 const GRAVIDADE = 0.38;
 const FORCA_PULO = -8.2;
 
-// Estado do jogo
 let estadoJogo = "inicio";
 let faseAtual = 1;
 let vidas = 3;
@@ -64,19 +53,15 @@ let frameContador = 0;
 let tremorTela = 0;
 let timerFeedback = null;
 
-// Câmera para fases longas
 let cameraX = 0;
 let larguraFaseAtual = 2000;
 
-// Medidor de ritmo (0 a 100)
 let posicaoRitmo = 0;
 let direcaoRitmo = 1;
 let velocidadeRitmo = 1.3;
 
-// Controles ativos
 const teclas = { esquerda: false, direita: false };
 
-// Dragão Serpentino de Alta Densidade (44x40 pixels reais)
 const dragao = {
   x: 32,
   y: CHAO_Y - 40,
@@ -92,7 +77,6 @@ const dragao = {
   atacandoTempo: 0
 };
 
-// Entidades da fase
 let plataformas = [];
 let guerreiros = [];
 let cristais = [];
@@ -207,7 +191,6 @@ function carregarFase(num) {
   const totalTrechos = 6 + num;
   let cursorX = 0;
 
-  // Plataforma inicial ampla
   plataformas.push({ x: 0, y: CHAO_Y, w: 230, h: ALTURA_TELA - CHAO_Y, baseX: 0, baseY: CHAO_Y, dir: 1 });
   cursorX = 230;
 
@@ -235,7 +218,6 @@ function carregarFase(num) {
     };
     plataformas.push(plat);
 
-    // Cristais rúnicos flutuantes
     cristais.push({
       x: plat.x + Math.round(plat.w * 0.32),
       y: plat.y - 34,
@@ -249,7 +231,6 @@ function carregarFase(num) {
       });
     }
 
-    // Guerreiros nas plataformas firmes
     if (!ehMovelX && !ehMovelY && plat.w >= 145) {
       let tipo = "soldado";
       let vidaInimigo = 1;
@@ -283,7 +264,6 @@ function carregarFase(num) {
     cursorX += larguraPlat + (ehMovelX ? 38 : 0);
   }
 
-  // Arena final do baú
   cursorX += 36;
   const platFinal = {
     x: cursorX,
@@ -665,14 +645,11 @@ function px(x, y, w, h, cor) {
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-// BIOMA 1 (Fases 1-2): Cidadela das Runas Roxas (Inspirado na Imagem 1)
 function desenharBiomaCidadelaRunica() {
-  // Céu roxo-azulado com nuvens texturizadas
   px(0, 0, LARGURA_TELA, 95, "#191538");
   px(0, 95, LARGURA_TELA, 95, "#26204f");
   px(0, 190, LARGURA_TELA, 110, "#342c66");
 
-  // Nuvens em camadas
   const offNuvem = Math.round(cameraX * 0.08) % 320;
   for (let n = -320; n < LARGURA_TELA + 320; n += 320) {
     const nx = n - offNuvem;
@@ -682,7 +659,6 @@ function desenharBiomaCidadelaRunica() {
     px(nx + 200, 42, 70, 8, "#4c438f");
   }
 
-  // Montanhas distantes roxas
   const offMont = Math.round(cameraX * 0.2) % 320;
   ctx.fillStyle = "#221c47";
   for (let m = -320; m < LARGURA_TELA + 320; m += 320) {
@@ -697,14 +673,11 @@ function desenharBiomaCidadelaRunica() {
     ctx.fill();
   }
 
-  // Torres góticas do castelo com RUNAS ARCANAS EM BRASA (vermelho/laranja)
   const offCastelo = Math.round(cameraX * 0.45) % 420;
   for (let c = -420; c < LARGURA_TELA + 420; c += 420) {
     const cx = c - offCastelo;
-    // Torre principal pontiaguda
     px(cx + 60, 88, 54, 172, "#1c1836");
     px(cx + 63, 92, 48, 168, "#2b2552");
-    // Telhado cônico gótico
     ctx.fillStyle = "#16122b";
     ctx.beginPath();
     ctx.moveTo(cx + 56, 88);
@@ -712,5 +685,424 @@ function desenharBiomaCidadelaRunica() {
     ctx.lineTo(cx + 118, 88);
     ctx.fill();
 
-    // Vitrais e runas brilhantes vermelhas/laranjas nas paredes
-    px(cx + 72, 10
+    px(cx + 72, 108, 8, 18, "#f97316");
+    px(cx + 94, 108, 8, 18, "#f97316");
+    px(cx + 82, 142, 10, 2, "#ef4444");
+    px(cx + 86, 138, 2, 14, "#fb923c");
+    px(cx + 80, 148, 14, 2, "#ef4444");
+    px(cx + 83, 155, 8, 2, "#fb923c");
+
+    px(cx + 230, 132, 42, 128, "#231e42");
+    ctx.fillStyle = "#16122b";
+    ctx.beginPath();
+    ctx.moveTo(cx + 226, 132);
+    ctx.lineTo(cx + 251, 86);
+    ctx.lineTo(cx + 276, 132);
+    ctx.fill();
+    px(cx + 247, 152, 8, 16, "#ef4444");
+    px(cx + 249, 155, 4, 10, "#fde047");
+  }
+}
+
+function desenharBiomaFortalezaDraconica() {
+  px(0, 0, LARGURA_TELA, 100, "#1c1f26");
+  px(0, 100, LARGURA_TELA, 100, "#2b303a");
+  px(0, 200, LARGURA_TELA, 100, "#3b4250");
+
+  const offPico = Math.round(cameraX * 0.22) % 360;
+  ctx.fillStyle = "#232730";
+  for (let p = -360; p < LARGURA_TELA + 360; p += 360) {
+    const px0 = p - offPico;
+    ctx.beginPath();
+    ctx.moveTo(px0, 260);
+    ctx.lineTo(px0 + 80, 74);
+    ctx.lineTo(px0 + 170, 260);
+    ctx.moveTo(px0 + 150, 260);
+    ctx.lineTo(px0 + 260, 62);
+    ctx.lineTo(px0 + 360, 260);
+    ctx.fill();
+  }
+
+  const offFort = Math.round(cameraX * 0.45) % 480;
+  for (let f = -480; f < LARGURA_TELA + 480; f += 480) {
+    const fx = f - offFort;
+
+    px(fx + 50, 110, 160, 150, "#1f232b");
+    px(fx + 54, 114, 152, 146, "#2e3440");
+
+    px(fx + 108, 165, 44, 95, "#0f1115");
+    px(fx + 114, 172, 32, 88, "#ea580c");
+    px(fx + 120, 180, 20, 80, "#facc15");
+
+    px(fx + 102, 122, 56, 36, "#94a3b8");
+    px(fx + 106, 126, 48, 28, "#cbd5e1");
+    px(fx + 86, 110, 18, 12, "#64748b");
+    px(fx + 156, 110, 18, 12, "#64748b");
+    px(fx + 112, 136, 10, 8, "#0f1115");
+    px(fx + 114, 138, 6, 4, "#f97316");
+    px(fx + 138, 136, 10, 8, "#0f1115");
+    px(fx + 140, 138, 6, 4, "#f97316");
+    px(fx + 110, 158, 6, 10, "#e2e8f0");
+    px(fx + 127, 158, 6, 12, "#e2e8f0");
+    px(fx + 144, 158, 6, 10, "#e2e8f0");
+
+    px(fx + 66, 130, 18, 48, "#7f1d1d");
+    px(fx + 68, 132, 14, 42, "#b91c1c");
+    px(fx + 73, 144, 4, 14, "#f97316");
+
+    px(fx + 176, 130, 18, 48, "#7f1d1d");
+    px(fx + 178, 132, 14, 42, "#b91c1c");
+    px(fx + 183, 144, 4, 14, "#f97316");
+
+    const fluxo = Math.floor(frameContador / 4) % 4;
+    px(fx + 260, 145, 28, 115, "#64748b");
+    px(fx + 264, 145, 20, 115, "#cbd5e1");
+    for (let wy = 148 + fluxo; wy < 255; wy += 12) {
+      px(fx + 267, wy, 4, 6, "#f8fafc");
+      px(fx + 275, wy + 3, 4, 6, "#94a3b8");
+    }
+  }
+}
+
+function desenharBiomaMonteVulcanico() {
+  px(0, 0, LARGURA_TELA, 90, "#240808");
+  px(0, 90, LARGURA_TELA, 95, "#45100c");
+  px(0, 185, LARGURA_TELA, 115, "#691911");
+
+  const vx = 210 - Math.round(cameraX * 0.06);
+  ctx.fillStyle = "#1c0707";
+  ctx.beginPath();
+  ctx.moveTo(vx - 170, 265);
+  ctx.lineTo(vx - 26, 62);
+  ctx.lineTo(vx + 26, 62);
+  ctx.lineTo(vx + 170, 265);
+  ctx.fill();
+
+  px(vx - 24, 56, 48, 10, "#ea580c");
+  px(vx - 16, 52, 32, 8, "#facc15");
+  const faisca = Math.floor(frameContador / 6) % 6;
+  px(vx - 10, 38 - faisca, 4, 6, "#f97316");
+  px(vx + 6, 32 - faisca, 4, 8, "#fde047");
+  px(vx - 2, 26 - faisca, 5, 7, "#ef4444");
+
+  px(vx - 6, 66, 8, 35, "#f97316");
+  px(vx - 14, 101, 10, 40, "#ea580c");
+  px(vx - 24, 141, 12, 55, "#f97316");
+  px(vx + 4, 72, 6, 45, "#fb923c");
+  px(vx + 12, 117, 8, 50, "#ea580c");
+
+  const offRuina = Math.round(cameraX * 0.4) % 440;
+  for (let r = -440; r < LARGURA_TELA + 440; r += 440) {
+    const rx = r - offRuina;
+    px(rx + 60, 128, 32, 132, "#140505");
+    px(rx + 98, 102, 40, 158, "#0f0303");
+    px(rx + 144, 142, 28, 118, "#140505");
+    px(rx + 112, 120, 12, 22, "#ea580c");
+    px(rx + 115, 124, 6, 14, "#facc15");
+  }
+}
+
+function desenharCenarioParallax() {
+  if (faseAtual <= 2) desenharBiomaCidadelaRunica();
+  else if (faseAtual <= 4) desenharBiomaFortalezaDraconica();
+  else desenharBiomaMonteVulcanico();
+}
+
+function desenharPlataformas() {
+  let corBase = "#2e1a47";
+  let corTopo1 = "#34d399";
+  let corTopo2 = "#0d9488";
+  let corTijolo = "#432566";
+
+  if (faseAtual >= 3 && faseAtual <= 4) {
+    corBase = "#272b36";
+    corTopo1 = "#94a3b8";
+    corTopo2 = "#475569";
+    corTijolo = "#363c4a";
+  } else if (faseAtual >= 5) {
+    corBase = "#1f0909";
+    corTopo1 = "#f97316";
+    corTopo2 = "#b91c1c";
+    corTijolo = "#381010";
+  }
+
+  for (const p of plataformas) {
+    if (p.x + p.w < cameraX - 24 || p.x > cameraX + LARGURA_TELA + 24) continue;
+
+    px(p.x - 1, p.y - 1, p.w + 2, p.h + 2, "#09040f");
+    px(p.x, p.y, p.w, p.h, corBase);
+    px(p.x, p.y, p.w, 4, corTopo1);
+    px(p.x, p.y + 4, p.w, 3, corTopo2);
+
+    for (let tx = p.x + 6; tx < p.x + p.w - 14; tx += 20) {
+      px(tx, p.y + 11, 14, 6, corTijolo);
+      px(tx, p.y + 11, 14, 1, corTopo1);
+      if (p.h > 26) {
+        px(tx + 7, p.y + 21, 14, 6, "#12081c");
+      }
+    }
+  }
+}
+
+function desenharDragao() {
+  if (dragao.invulneravel > 0 && Math.floor(dragao.invulneravel / 3) % 2 === 0) return;
+
+  ctx.save();
+  const cx = Math.round(dragao.x + dragao.largura / 2);
+  const cy = Math.round(dragao.y);
+  ctx.translate(cx, cy);
+  ctx.scale(dragao.direcao, 1);
+
+  if (dragao.dashTempo > 0) {
+    px(-30, 4, 20, 30, "rgba(45, 212, 191, 0.45)");
+  }
+
+  const onda = Math.floor(frameContador / 5) % 2;
+
+  // Contorno escuro
+  px(-30, 14 + onda, 16, 12, "#160b29");
+  px(-18, 12, 26, 22, "#160b29");
+  px(-4, 0, 23, 17, "#160b29");
+
+  // Cauda serpentina roxa/bronze
+  px(-29, 15 + onda, 13, 8, "#581c87");
+  px(-28, 17 + onda, 9, 3, "#ea580c");
+  px(-27, 17 + onda, 5, 1, "#fde047");
+  px(-20, 18, 8, 9, "#2dd4bf");
+  px(-19, 19, 5, 5, "#bef264");
+
+  // Corpo com escamas texturizadas (dithering ciano, menta e lima)
+  px(-16, 13, 22, 18, "#34d399");
+  px(-14, 14, 3, 3, "#bef264");
+  px(-9, 15, 3, 3, "#a7f3d0");
+  px(-4, 14, 3, 3, "#bef264");
+  px(1, 15, 3, 3, "#2dd4bf");
+  px(-12, 19, 3, 3, "#2dd4bf");
+  px(-7, 20, 3, 3, "#bef264");
+  px(-2, 19, 3, 3, "#a7f3d0");
+
+  // Barriga segmentada em roxo e bronze
+  px(-14, 24, 18, 8, "#4c1d95");
+  px(-13, 25, 4, 6, "#c2410c");
+  px(-8, 25, 4, 6, "#ea580c");
+  px(-3, 25, 4, 6, "#c2410c");
+  px(2, 25, 3, 6, "#ea580c");
+
+  // Espinhos dorsais
+  px(-15, 10, 4, 3, "#6d28d9");
+  px(-10, 9, 4, 4, "#7c3aed");
+  px(-9, 9, 2, 1, "#f472b6");
+  px(-5, 10, 4, 3, "#6d28d9");
+
+  // Garras articuladas
+  const passo = dragao.vx !== 0 && dragao.noChao ? (Math.floor(frameContador / 5) % 2 === 0 ? -2 : 2) : 0;
+  px(-11, 32 + passo, 5, 6, "#34d399");
+  px(-13, 37 + passo, 8, 3, "#fde047");
+  px(3, 32 - passo, 5, 6, "#34d399");
+  px(1, 37 - passo, 8, 3, "#fde047");
+
+  // Cabeça, chifres retorcidos e bigode
+  px(-3, 1, 20, 15, "#34d399");
+  px(13, 6, 9, 8, "#6ee7b7");
+  px(-3, 12, 13, 4, "#5b21b6");
+  px(14, 12, 7, 3, "#4c1d95");
+
+  px(-6, -5, 4, 6, "#581c87");
+  px(-10, -9, 6, 4, "#6b21a8");
+  px(-9, -9, 3, 2, "#fde047");
+  px(2, -6, 4, 7, "#581c87");
+  px(4, -10, 5, 4, "#ea580c");
+  px(5, -10, 3, 2, "#fef08a");
+
+  // Olho âmbar
+  px(7, 4, 6, 6, "#1e1b4b");
+  px(8, 4, 5, 5, "#f97316");
+  px(10, 5, 2, 2, "#fef08a");
+
+  // Bigode oriental dourado
+  px(18, 10, 4, 2, "#fde047");
+  px(21, 12 + onda, 3, 5, "#facc15");
+
+  // Guitarra Flying V
+  px(0, 20, 13, 6, "#db2777");
+  px(2, 21, 6, 3, "#f472b6");
+  px(12, 19, 11, 3, "#fde047");
+
+  ctx.restore();
+}
+
+function desenharGuerreiros() {
+  for (const g of guerreiros) {
+    if (!g.vivo) continue;
+    if (g.x + g.w < cameraX - 24 || g.x > cameraX + LARGURA_TELA + 24) continue;
+
+    const x = Math.round(g.x);
+    const y = Math.round(g.y);
+
+    if (g.maxVida > 1) {
+      px(x + 1, y - 8, 22, 5, "#09040f");
+      px(x + 2, y - 7, Math.round((g.vida / g.maxVida) * 20), 3, "#ef4444");
+    }
+
+    px(x + 3, y, 18, 32, "#09040f");
+
+    const corMetal = g.piscarDano > 0 ? "#ffffff" : (g.tipo === "escudeiro" ? "#7e22ce" : "#64748b");
+    const corBrilho = g.tipo === "escudeiro" ? "#c084fc" : "#cbd5e1";
+
+    px(x + 4, y + 11, 16, 15, corMetal);
+    px(x + 4, y + 11, 16, 3, corBrilho);
+    px(x + 6, y + 2, 12, 9, "#94a3b8");
+    px(x + 7, y + 6, 10, 3, "#09050f");
+
+    if (g.tipo === "escudeiro") {
+      px(x + 10, y - 3, 5, 4, "#38bdf8");
+      px(x + (g.dir === -1 ? 0 : 17), y + 8, 7, 18, "#1e1b4b");
+      px(x + (g.dir === -1 ? 1 : 18), y + 9, 5, 16, "#2dd4bf");
+    } else if (g.tipo === "arqueiro") {
+      px(x + 6, y, 12, 4, "#15803d");
+      px(x + (g.dir === -1 ? 2 : 20), y + 8, 3, 16, "#fb923c");
+    } else {
+      px(x + 10, y - 3, 5, 4, "#f43f5e");
+      px(x + (g.dir === -1 ? 2 : 20), y + 4, 3, 15, "#f8fafc");
+    }
+
+    px(x + 6, y + 26, 5, 6, "#311042");
+    px(x + 13, y + 26, 5, 6, "#311042");
+  }
+}
+
+function desenharCristaisBauProjeteis() {
+  const flutuar = Math.floor(frameContador / 12) % 3;
+  for (const c of cristais) {
+    if (c.coletado) continue;
+    if (c.x < cameraX - 24 || c.x > cameraX + LARGURA_TELA + 24) continue;
+    px(c.x + 3, c.y + flutuar, 4, 14, "#0d9488");
+    px(c.x, c.y + 3 + flutuar, 10, 8, "#2dd4bf");
+    px(c.x + 3, c.y + 4 + flutuar, 4, 4, "#fef08a");
+  }
+
+  px(bauTesouro.x - 1, bauTesouro.y - 1, 32, 30, "#09040f");
+  px(bauTesouro.x, bauTesouro.y + 8, 30, 20, "#7c2d12");
+  px(bauTesouro.x + 1, bauTesouro.y, 28, 9, "#c2410c");
+  px(bauTesouro.x, bauTesouro.y + 8, 30, 3, "#fde047");
+  px(bauTesouro.x + 12, bauTesouro.y + 6, 6, 8, "#fef08a");
+
+  for (const f of projeteisDragao) {
+    px(f.x - 1, f.y - 1, f.w + 2, f.h + 2, "#160b29");
+    px(f.x, f.y, f.w, f.h, f.critico ? "#2dd4bf" : "#f97316");
+    px(f.x + 3, f.y + 2, f.w - 6, f.h - 4, f.critico ? "#fef08a" : "#fde047");
+  }
+
+  for (const fl of projeteisInimigos) {
+    px(fl.x, fl.y, fl.w, fl.h, "#f8fafc");
+    px(fl.vx < 0 ? fl.x : fl.x + fl.w - 3, fl.y - 1, 3, 6, "#f43f5e");
+  }
+
+  for (const pt of particulas) {
+    px(pt.x, pt.y, pt.tamanho, pt.tamanho, pt.cor);
+  }
+}
+
+function desenharLavaFrente() {
+  const onda = Math.floor(frameContador / 9) % 2;
+  px(0, ALTURA_TELA - 20, LARGURA_TELA, 20, "#991b1b");
+  px(0, ALTURA_TELA - 20, LARGURA_TELA, 5, "#ea580c");
+  for (let lx = onda * 16; lx < LARGURA_TELA; lx += 32) {
+    px(lx, ALTURA_TELA - 19, 14, 3, "#fde047");
+  }
+}
+
+function desenhar() {
+  ctx.save();
+  ctx.scale(ESCALA_PIXEL, ESCALA_PIXEL);
+
+  if (tremorTela > 0) {
+    ctx.translate((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
+  }
+
+  desenharCenarioParallax();
+
+  ctx.save();
+  ctx.translate(-Math.round(cameraX), 0);
+  desenharPlataformas();
+  desenharCristaisBauProjeteis();
+  desenharGuerreiros();
+  desenharDragao();
+  ctx.restore();
+
+  desenharLavaFrente();
+
+  ctx.restore();
+}
+
+function loopPrincipal() {
+  atualizar();
+  desenhar();
+  requestAnimationFrame(loopPrincipal);
+}
+
+// ============================================================
+// CONTROLES DE TECLADO, TOQUE E PORTAL
+// ============================================================
+window.addEventListener("keydown", (e) => {
+  if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); teclas.esquerda = true; }
+  if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); teclas.direita = true; }
+  if (["ArrowUp", "Space", "KeyW"].includes(e.code)) { e.preventDefault(); acionarPulo(); }
+  if (["ShiftLeft", "ShiftRight", "KeyK"].includes(e.code)) { e.preventDefault(); acionarDash(); }
+  if (["Enter", "KeyF", "KeyJ"].includes(e.code)) { e.preventDefault(); acionarAtaqueRitmo(); }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (["ArrowLeft", "KeyA"].includes(e.code)) teclas.esquerda = false;
+  if (["ArrowRight", "KeyD"].includes(e.code)) teclas.direita = false;
+});
+
+function vincularBotaoSegurar(botao, direcao) {
+  const ativar = (e) => { e.preventDefault(); teclas[direcao] = true; };
+  const desativar = (e) => { e.preventDefault(); teclas[direcao] = false; };
+  botao.addEventListener("mousedown", ativar);
+  botao.addEventListener("mouseup", desativar);
+  botao.addEventListener("mouseleave", desativar);
+  botao.addEventListener("touchstart", ativar, { passive: false });
+  botao.addEventListener("touchend", desativar, { passive: false });
+}
+
+vincularBotaoSegurar(btnEsq, "esquerda");
+vincularBotaoSegurar(btnDir, "direita");
+
+btnPular.addEventListener("click", acionarPulo);
+btnDash.addEventListener("click", acionarDash);
+btnAtacar.addEventListener("click", acionarAtaqueRitmo);
+botaoComecar.addEventListener("click", iniciarJogo);
+botaoReiniciar.addEventListener("click", iniciarJogo);
+
+botaoTema.addEventListener("click", () => {
+  document.body.classList.toggle("tema-claro");
+  notificarAlturaPortal();
+});
+
+function notificarAlturaPortal() {
+  window.parent.postMessage({ type: "vrgame:resize", height: document.documentElement.scrollHeight }, "*");
+}
+
+window.addEventListener("message", (e) => {
+  const dados = e.data;
+  if (!dados || typeof dados !== "object") return;
+  if (dados.type === "vrgame:theme") {
+    document.body.classList.toggle("tema-claro", dados.theme === "light");
+    notificarAlturaPortal();
+  }
+  if (dados.type === "vrgame:fullscreen") {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  }
+});
+
+window.addEventListener("resize", notificarAlturaPortal);
+window.addEventListener("load", () => {
+  desenhar();
+  window.parent.postMessage({ type: "vrgame:ready" }, "*");
+  notificarAlturaPortal();
+});
+
+requestAnimationFrame(loopPrincipal);
