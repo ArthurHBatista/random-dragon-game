@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalDragon</title>
+  <title>MetalDragon - 16-Bit Action Platformer</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -19,8 +19,8 @@
         <span id="fase-texto" class="valor">1/6 • Cidadela Rúnica (0%)</span>
       </div>
       <div class="info-bloco">
-        <span class="rotulo">COMBO</span>
-        <span id="combo-texto" class="valor">0x</span>
+        <span class="rotulo">ENERGIA DRACÔNICA</span>
+        <span id="energia-texto" class="valor">⚡ 100%</span>
       </div>
       <div class="info-bloco">
         <span class="rotulo">PONTOS</span>
@@ -41,16 +41,17 @@
       <div id="tela-inicio" class="sobreposicao">
         <h1>🐉 METAL DRAGON 🎸</h1>
         <p class="subtitulo">
-          Atravesse 6 fases longas pela Cidadela Rúnica, Fortaleza Dracônica e Monte Vulcânico, derrotando guardiões no ritmo do rock!
+          Explore 6 fases longas pela Cidadela Rúnica, Fortaleza Dracônica e Monte Vulcânico em um jogo de ação e plataforma 16-bit!
         </p>
         <ul class="regras-rapidas">
           <li>⬅️➡️ <strong>MOVER:</strong> Setas Esquerda/Direita ou teclas A / D</li>
-          <li>⬆️ <strong>PULAR:</strong> Seta para cima, W ou Espaço</li>
-          <li>🔥 <strong>ATAQUE NO RITMO:</strong> Enter, F ou J (acerte na zona ciano!)</li>
-          <li>⚡ <strong>ESQUIVA / DASH:</strong> Shift ou K (atravessa flechas e inimigos)</li>
+          <li>⬆️ <strong>PULO DUPLO & PLANAR:</strong> W, Espaço ou Seta Cima (aperte 2x e segure no ar!)</li>
+          <li>🔥 <strong>SOPRO DE FOGO:</strong> F, J ou Enter (100% dispara Super Chama)</li>
+          <li>🌀 <strong>GOLPE DE CAUDA:</strong> G ou X (quebra escudos e rebate flechas)</li>
+          <li>⚡ <strong>DASH INVULNERÁVEL:</strong> Shift ou K (atravessa ataques e inimigos)</li>
         </ul>
         <button id="botao-comecar" class="botao-principal" type="button">
-          🤘 COMEÇAR SHOW
+          🤘 INICIAR AVENTURA
         </button>
       </div>
 
@@ -65,19 +66,7 @@
       </div>
     </section>
 
-    <!-- Barra de Ritmo Musical -->
-    <section class="painel-ritmo" aria-label="Medidor de ritmo do ataque">
-      <div class="ritmo-topo">
-        <span>🎸 BATIDA DO ROCK (Acerte no centro para Solo Crítico!)</span>
-        <span id="erros-ritmo-texto">Erros seguidos: 0/3</span>
-      </div>
-      <div class="trilha-ritmo">
-        <div id="zona-alvo" class="zona-alvo"></div>
-        <div id="marcador-ritmo" class="marcador-ritmo"></div>
-      </div>
-    </section>
-
-    <!-- Controles Touch / Clique -->
+    <!-- Controles na tela (PC / Mobile) -->
     <footer class="controles-touch">
       <div class="grupo-direcao">
         <button id="btn-esq" class="botao-acao botao-dir" type="button" aria-label="Andar para esquerda">⬅️</button>
@@ -85,7 +74,8 @@
       </div>
       <button id="btn-pular" class="botao-acao botao-pulo" type="button">⬆️ PULAR</button>
       <button id="btn-dash" class="botao-acao botao-dash" type="button">⚡ DASH</button>
-      <button id="btn-atacar" class="botao-acao botao-fogo" type="button">🔥 ATACAR</button>
+      <button id="btn-cauda" class="botao-acao botao-cauda" type="button">🌀 CAUDA</button>
+      <button id="btn-atacar" class="botao-acao botao-fogo" type="button">🔥 FOGO</button>
     </footer>
   </main>
 
