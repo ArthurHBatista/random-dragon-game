@@ -15,7 +15,7 @@
         <span id="vidas-texto" class="valor" aria-live="polite">❤️❤️❤️</span>
       </div>
       <div class="info-bloco">
-        <span class="rotulo">FASE</span>
+        <span class="rotulo">FASE & BIOMA</span>
         <span id="fase-texto" class="valor">1 / 6 (0%)</span>
       </div>
       <div class="info-bloco">
@@ -31,9 +31,9 @@
       </button>
     </header>
 
-    <!-- Palco Pixel Art Renderizado -->
+    <!-- Palco Pixel Art 16-Bit em Alta Densidade (640x300 -> 1280x600) -->
     <section class="palco-wrapper">
-      <canvas id="tela-jogo" width="960" height="440" aria-label="Tela do jogo MetalDragon"></canvas>
+      <canvas id="tela-jogo" width="1280" height="600" aria-label="Tela do jogo MetalDragon"></canvas>
 
       <div id="feedback-banner" class="feedback-banner oculto" role="status" aria-live="polite"></div>
 
@@ -41,7 +41,7 @@
       <div id="tela-inicio" class="sobreposicao">
         <h1>🐉 METAL DRAGON 🎸</h1>
         <p class="subtitulo">
-          Explore as 6 fases longas da fortaleza vulcânica, encaixe ataques no ritmo do rock para soltar rajadas dracônicas e recupere o tesouro!
+          Atravesse a Cidadela das Runas, a Fortaleza do Crânio Dracônico e o Monte Vulcânico em 6 fases longas de pixel art 16-bit!
         </p>
         <ul class="regras-rapidas">
           <li>⬅️➡️ <strong>MOVER:</strong> Setas Esquerda/Direita ou teclas A / D</li>
@@ -68,7 +68,7 @@
     <!-- Barra de ritmo musical -->
     <section class="painel-ritmo" aria-label="Medidor de ritmo do ataque">
       <div class="ritmo-topo">
-        <span>🎸 BATIDA DO ROCK (Acerte na zona verde para ataque crítico!)</span>
+        <span>🎸 BATIDA DO ROCK (Acerte no centro para Solo Crítico!)</span>
         <span id="erros-ritmo-texto">Erros seguidos: 0/3</span>
       </div>
       <div class="trilha-ritmo">
@@ -77,7 +77,7 @@
       </div>
     </section>
 
-    <!-- Controles na tela (funcionam no celular e clicando no PC) -->
+    <!-- Controles na tela -->
     <footer class="controles-touch">
       <div class="grupo-direcao">
         <button id="btn-esq" class="botao-acao botao-dir" type="button" aria-label="Andar para esquerda">⬅️</button>

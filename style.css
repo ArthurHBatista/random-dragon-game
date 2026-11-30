@@ -1,13 +1,12 @@
 :root {
-  --bg-pagina: #0d0714;
-  --bg-painel: #180e24;
+  --bg-pagina: #0a0612;
+  --bg-painel: #150d21;
   --borda-metal: #7c3aed;
   --texto-principal: #f8fafc;
   --texto-secundario: #cbd5e1;
   --destaque-fogo: #f97316;
   --destaque-ciano: #2dd4bf;
-  --zona-certa: #22c55e;
-  --sombra-caixa: 0 12px 32px rgba(0, 0, 0, 0.75);
+  --sombra-caixa: 0 14px 36px rgba(0, 0, 0, 0.85);
 }
 
 body.tema-claro {
@@ -18,7 +17,6 @@ body.tema-claro {
   --texto-secundario: #334155;
   --destaque-fogo: #ea580c;
   --destaque-ciano: #0d9488;
-  --zona-certa: #16a34a;
   --sombra-caixa: 0 8px 24px rgba(15, 23, 42, 0.15);
 }
 
@@ -37,12 +35,12 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  padding: 12px;
+  padding: 10px;
 }
 
 .container-jogo {
   width: 100%;
-  max-width: 980px;
+  max-width: 1120px;
   background-color: var(--bg-painel);
   border: 3px solid var(--borda-metal);
   border-radius: 10px;
@@ -67,18 +65,18 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 76px;
+  min-width: 80px;
 }
 
 .rotulo {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: bold;
   color: var(--texto-secundario);
   letter-spacing: 1px;
 }
 
 .valor {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: bold;
   color: var(--destaque-ciano);
 }
@@ -107,7 +105,7 @@ body {
   border: 4px solid #3b0764;
   border-radius: 6px;
   overflow: hidden;
-  background-color: #12081c;
+  background-color: #0d0716;
 }
 
 canvas {
@@ -146,7 +144,7 @@ canvas {
 .sobreposicao {
   position: absolute;
   inset: 0;
-  background: rgba(12, 5, 20, 0.93);
+  background: rgba(10, 5, 18, 0.92);
   color: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -160,13 +158,13 @@ canvas {
 
 .sobreposicao h1,
 .sobreposicao h2 {
-  font-size: 1.85rem;
+  font-size: 1.9rem;
   color: #2dd4bf;
   text-shadow: 3px 3px 0 #7c3aed;
 }
 
 .subtitulo {
-  max-width: 620px;
+  max-width: 660px;
   font-size: 0.95rem;
   line-height: 1.45;
 }
@@ -197,7 +195,7 @@ canvas {
   font-family: inherit;
   font-weight: bold;
   color: #ffffff;
-  background: linear-gradient(90deg, #7c3aed, #0d9488);
+  background: linear-gradient(90deg, #7c3aed, #ea580c);
   border: 2px solid #ffffff;
   border-radius: 8px;
   cursor: pointer;

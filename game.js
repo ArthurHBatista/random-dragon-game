@@ -1,7 +1,10 @@
 // ============================================================
-// METAL DRAGON - Edição Renderizada & Fases Longas (v2.0)
-// Estética: Escamas Ciano/Verde-Menta, Sombras Roxas/Bronze,
-// Contornos Escuros e Câmera em Paralaxe
+// METAL DRAGON - Edição 16-Bit Alta Densidade (640x300 -> 1280x600)
+// Cenários:
+//   Fases 1-2: Cidadela das Runas Roxas (Céu Nublado + Runas em Brasa)
+//   Fases 3-4: Fortaleza do Crânio Dracônico (Gótico + Cachoeiras + Estandartes)
+//   Fases 5-6: Monte Vulcânico em Erupção (Lava Rubra + Silhuetas Negras)
+// Dragão Serpentino com Dithering Ciano/Verde-Menta/Lima + Barriga Roxa/Bronze
 // Autor: Arthur ("Thurzin") - Turma 8C
 // ============================================================
 
@@ -9,11 +12,13 @@ const canvas = document.getElementById("tela-jogo");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-const LARGURA_TELA = 480;
-const ALTURA_TELA = 220;
+// Grade interna de 640x300 pixels ampliada 2x no canvas (1280x600)
+// Muito mais pixels por sprite e cenário, mantendo nitidez 16-bit!
+const LARGURA_TELA = 640;
+const ALTURA_TELA = 300;
 const ESCALA_PIXEL = 2;
 
-// Elementos do HUD
+// Elementos da UI
 const vidasTexto = document.getElementById("vidas-texto");
 const faseTexto = document.getElementById("fase-texto");
 const comboTexto = document.getElementById("combo-texto");
@@ -42,10 +47,10 @@ const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)
 
 // Constantes do mundo
 const TOTAL_FASES = 6;
-const PONTOS_MAXIMOS = 3500;
-const CHAO_Y = 186;
-const GRAVIDADE = 0.34;
-const FORCA_PULO = -6.9;
+const PONTOS_MAXIMOS = 4000;
+const CHAO_Y = 258;
+const GRAVIDADE = 0.38;
+const FORCA_PULO = -8.2;
 
 // Estado do jogo
 let estadoJogo = "inicio";
@@ -59,9 +64,9 @@ let frameContador = 0;
 let tremorTela = 0;
 let timerFeedback = null;
 
-// Câmera e extensão da fase
+// Câmera para fases longas
 let cameraX = 0;
-let larguraFaseAtual = 1500;
+let larguraFaseAtual = 2000;
 
 // Medidor de ritmo (0 a 100)
 let posicaoRitmo = 0;
@@ -71,12 +76,12 @@ let velocidadeRitmo = 1.3;
 // Controles ativos
 const teclas = { esquerda: false, direita: false };
 
-// Dragão Serpentino Renderizado
+// Dragão Serpentino de Alta Densidade (44x40 pixels reais)
 const dragao = {
-  x: 24,
-  y: CHAO_Y - 28,
-  largura: 28,
-  altura: 28,
+  x: 32,
+  y: CHAO_Y - 40,
+  largura: 44,
+  altura: 40,
   vx: 0,
   vy: 0,
   direcao: 1,
@@ -94,10 +99,10 @@ let cristais = [];
 let projeteisDragao = [];
 let projeteisInimigos = [];
 let particulas = [];
-let bauTesouro = { x: 1400, y: CHAO_Y - 22, largura: 24, altura: 22 };
+let bauTesouro = { x: 1800, y: CHAO_Y - 28, largura: 30, altura: 28 };
 
 // ============================================================
-// ÁUDIO CHIPTUNE / HEAVY METAL OFFLINE (Web Audio API)
+// ÁUDIO CHIPTUNE / METAL SINTETIZADO OFFLINE
 // ============================================================
 let audioCtx = null;
 
@@ -134,7 +139,7 @@ function somVitoria() {
 }
 
 // ============================================================
-// FEEDBACK E ATUALIZAÇÃO DO HUD
+// FEEDBACK E PAINEL HUD
 // ============================================================
 function mostrarFeedback(texto, tipo) {
   feedbackBanner.textContent = texto;
@@ -143,35 +148,41 @@ function mostrarFeedback(texto, tipo) {
   timerFeedback = setTimeout(() => feedbackBanner.classList.add("oculto"), 2200);
 }
 
+function obterNomeBioma(num) {
+  if (num <= 2) return "Cidadela Rúnica";
+  if (num <= 4) return "Fortaleza Dracônica";
+  return "Monte Vulcânico";
+}
+
 function atualizarPainel() {
-  const progresso = Math.min(100, Math.max(0, Math.round((dragao.x / (larguraFaseAtual - 80)) * 100)));
+  const progresso = Math.min(100, Math.max(0, Math.round((dragao.x / (larguraFaseAtual - 110)) * 100)));
   vidasTexto.textContent = vidas > 0 ? "❤️".repeat(vidas) : "💀";
-  faseTexto.textContent = `${faseAtual} / ${TOTAL_FASES} (${progresso}%)`;
+  faseTexto.textContent = `${faseAtual}/6 • ${obterNomeBioma(faseAtual)} (${progresso}%)`;
   comboTexto.textContent = `${combo}x`;
   pontosTexto.textContent = pontos;
   errosRitmoTexto.textContent = `Erros seguidos: ${errosRitmoSeguidos}/3`;
 }
 
-function criarParticulas(x, y, cor, quantidade = 10) {
+function criarParticulas(x, y, cor, quantidade = 12) {
   if (prefereMenosAnimacao) return;
   for (let i = 0; i < quantidade; i++) {
     particulas.push({
       x,
       y,
-      vx: (Math.random() - 0.5) * 3.6,
-      vy: (Math.random() - 0.85) * 3.2,
-      vida: 18 + Math.floor(Math.random() * 14),
+      vx: (Math.random() - 0.5) * 4.2,
+      vy: (Math.random() - 0.85) * 3.8,
+      vida: 20 + Math.floor(Math.random() * 16),
       cor,
-      tamanho: Math.random() > 0.45 ? 2 : 1
+      tamanho: Math.random() > 0.4 ? 2 : 1
     });
   }
 }
 
 // ============================================================
-// GERADOR DAS 6 FASES LONGAS (1400px A 2200px)
+// GERADOR DAS 6 FASES LONGAS (1800px A 2800px)
 // ============================================================
 function carregarFase(num) {
-  dragao.x = 24;
+  dragao.x = 32;
   dragao.y = CHAO_Y - dragao.altura;
   dragao.vx = 0;
   dragao.vy = 0;
@@ -193,53 +204,53 @@ function carregarFase(num) {
   zonaAlvo.style.left = (50 - larguraZona / 2) + "%";
   zonaAlvo.style.width = larguraZona + "%";
 
-  const totalTrechos = 5 + num;
+  const totalTrechos = 6 + num;
   let cursorX = 0;
 
-  // Plataforma inicial segura
-  plataformas.push({ x: 0, y: CHAO_Y, w: 170, h: 36, baseX: 0, baseY: CHAO_Y, dir: 1 });
-  cursorX = 170;
+  // Plataforma inicial ampla
+  plataformas.push({ x: 0, y: CHAO_Y, w: 230, h: ALTURA_TELA - CHAO_Y, baseX: 0, baseY: CHAO_Y, dir: 1 });
+  cursorX = 230;
 
   for (let t = 1; t <= totalTrechos; t++) {
-    const buraco = 26 + ((t + num) % 3) * 8;
+    const buraco = 36 + ((t + num) % 3) * 10;
     cursorX += buraco;
 
     const ehMovelX = (t % 3 === 0 && num >= 2);
     const ehMovelY = (t % 4 === 0 && num >= 3);
-    const larguraPlat = ehMovelX || ehMovelY ? 76 : 120 + ((t * 23) % 65);
-    const desnivel = ((t % 3) - 1) * 16;
-    const platY = Math.min(CHAO_Y, Math.max(132, CHAO_Y + desnivel));
+    const larguraPlat = ehMovelX || ehMovelY ? 96 : 155 + ((t * 29) % 85);
+    const desnivel = ((t % 3) - 1) * 20;
+    const platY = Math.min(CHAO_Y, Math.max(180, CHAO_Y + desnivel));
 
     const plat = {
       x: cursorX,
       y: platY,
       w: larguraPlat,
-      h: ehMovelX || ehMovelY ? 14 : ALTURA_TELA - platY,
+      h: ehMovelX || ehMovelY ? 18 : ALTURA_TELA - platY,
       baseX: cursorX,
       baseY: platY,
       dir: t % 2 === 0 ? 1 : -1,
-      movelX: ehMovelX ? 28 : 0,
-      movelY: ehMovelY ? 18 : 0,
-      vel: 0.55 + num * 0.08
+      movelX: ehMovelX ? 38 : 0,
+      movelY: ehMovelY ? 24 : 0,
+      vel: 0.65 + num * 0.09
     };
     plataformas.push(plat);
 
-    // Cristais de energia dracônica
+    // Cristais rúnicos flutuantes
     cristais.push({
-      x: plat.x + Math.round(plat.w * 0.35),
-      y: plat.y - 26,
+      x: plat.x + Math.round(plat.w * 0.32),
+      y: plat.y - 34,
       coletado: false
     });
-    if (plat.w > 130) {
+    if (plat.w > 165) {
       cristais.push({
-        x: plat.x + Math.round(plat.w * 0.65),
-        y: plat.y - 32,
+        x: plat.x + Math.round(plat.w * 0.68),
+        y: plat.y - 42,
         coletado: false
       });
     }
 
-    // Guerreiros variados nas plataformas firmes
-    if (!ehMovelX && !ehMovelY && plat.w >= 115) {
+    // Guerreiros nas plataformas firmes
+    if (!ehMovelX && !ehMovelY && plat.w >= 145) {
       let tipo = "soldado";
       let vidaInimigo = 1;
 
@@ -255,11 +266,11 @@ function carregarFase(num) {
       guerreiros.push({
         tipo,
         x: plat.x + Math.round(plat.w * 0.55),
-        y: plat.y - 24,
-        w: 20,
-        h: 24,
-        minX: plat.x + 8,
-        maxX: plat.x + plat.w - 28,
+        y: plat.y - 32,
+        w: 24,
+        h: 32,
+        minX: plat.x + 12,
+        maxX: plat.x + plat.w - 36,
         dir: -1,
         vida: vidaInimigo,
         maxVida: vidaInimigo,
@@ -269,30 +280,30 @@ function carregarFase(num) {
       });
     }
 
-    cursorX += larguraPlat + (ehMovelX ? 30 : 0);
+    cursorX += larguraPlat + (ehMovelX ? 38 : 0);
   }
 
-  // Arena final com guardião e baú
-  cursorX += 28;
+  // Arena final do baú
+  cursorX += 36;
   const platFinal = {
     x: cursorX,
-    y: CHAO_Y - 10,
-    w: 165,
-    h: 46,
+    y: CHAO_Y - 12,
+    w: 220,
+    h: ALTURA_TELA - (CHAO_Y - 12),
     baseX: cursorX,
-    baseY: CHAO_Y - 10,
+    baseY: CHAO_Y - 12,
     dir: 1
   };
   plataformas.push(platFinal);
 
   guerreiros.push({
     tipo: num >= 3 ? "escudeiro" : "soldado",
-    x: platFinal.x + 55,
-    y: platFinal.y - 24,
-    w: 20,
-    h: 24,
-    minX: platFinal.x + 15,
-    maxX: platFinal.x + 95,
+    x: platFinal.x + 70,
+    y: platFinal.y - 32,
+    w: 24,
+    h: 32,
+    minX: platFinal.x + 20,
+    maxX: platFinal.x + 130,
     dir: -1,
     vida: num >= 4 ? 3 : 2,
     maxVida: num >= 4 ? 3 : 2,
@@ -302,13 +313,13 @@ function carregarFase(num) {
   });
 
   bauTesouro = {
-    x: platFinal.x + platFinal.w - 36,
-    y: platFinal.y - 22,
-    largura: 24,
-    altura: 22
+    x: platFinal.x + platFinal.w - 46,
+    y: platFinal.y - 28,
+    largura: 30,
+    altura: 28
   };
 
-  larguraFaseAtual = platFinal.x + platFinal.w + 20;
+  larguraFaseAtual = platFinal.x + platFinal.w + 24;
   atualizarPainel();
 }
 
@@ -321,18 +332,18 @@ function acionarPulo() {
     dragao.vy = FORCA_PULO;
     dragao.noChao = false;
     somPulo();
-    criarParticulas(dragao.x + 12, dragao.y + 28, "#4ade80", 7);
+    criarParticulas(dragao.x + 18, dragao.y + 40, "#4ade80", 9);
   }
 }
 
 function acionarDash() {
   if (estadoJogo !== "jogando") return;
   if (dragao.dashRecarga <= 0 && dragao.dashTempo <= 0) {
-    dragao.dashTempo = 12;
-    dragao.dashRecarga = 40;
-    dragao.invulneravel = Math.max(dragao.invulneravel, 16);
+    dragao.dashTempo = 13;
+    dragao.dashRecarga = 42;
+    dragao.invulneravel = Math.max(dragao.invulneravel, 18);
     somDash();
-    criarParticulas(dragao.x + 12, dragao.y + 14, "#2dd4bf", 12);
+    criarParticulas(dragao.x + 18, dragao.y + 20, "#2dd4bf", 14);
   }
 }
 
@@ -346,24 +357,24 @@ function acionarAtaqueRitmo() {
   if (posicaoRitmo >= inicioZona && posicaoRitmo <= fimZona) {
     errosRitmoSeguidos = 0;
     combo++;
-    dragao.atacandoTempo = 15;
+    dragao.atacandoTempo = 16;
     somFogo();
 
     const critico = Math.abs(posicaoRitmo - 50) <= 5 || combo >= 3;
     const dano = critico ? 2 : 1;
 
     projeteisDragao.push({
-      x: dragao.direcao === 1 ? dragao.x + dragao.largura : dragao.x - 16,
-      y: dragao.y + 8,
-      w: critico ? 20 : 13,
-      h: critico ? 11 : 7,
-      vx: dragao.direcao * (critico ? 5.8 : 4.7),
+      x: dragao.direcao === 1 ? dragao.x + dragao.largura : dragao.x - 22,
+      y: dragao.y + 11,
+      w: critico ? 26 : 17,
+      h: critico ? 14 : 9,
+      vx: dragao.direcao * (critico ? 6.8 : 5.5),
       dano,
       critico
     });
 
     pontos += critico ? 80 : 40;
-    criarParticulas(dragao.x + 16, dragao.y + 12, critico ? "#2dd4bf" : "#f97316", 9);
+    criarParticulas(dragao.x + 22, dragao.y + 16, critico ? "#2dd4bf" : "#f97316", 11);
     mostrarFeedback(
       critico ? `🔥 SOLO DRACÔNICO (${combo}x)! Rajada crítica!` : `🎸 No ritmo! (${combo}x Combo)`,
       "acerto"
@@ -385,7 +396,7 @@ function acionarAtaqueRitmo() {
 function perderVida(motivo) {
   vidas--;
   combo = 0;
-  tremorTela = prefereMenosAnimacao ? 0 : 10;
+  tremorTela = prefereMenosAnimacao ? 0 : 12;
   somErro();
   atualizarPainel();
 
@@ -445,7 +456,7 @@ function finalizarJogo(venceu, texto) {
 }
 
 // ============================================================
-// FÍSICA, CÂMERA E COLISÕES
+// FÍSICA E ATUALIZAÇÃO
 // ============================================================
 function colide(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -456,14 +467,12 @@ function atualizar() {
   if (tremorTela > 0) tremorTela--;
   if (estadoJogo !== "jogando") return;
 
-  // Medidor de ritmo
   const fatorRitmo = prefereMenosAnimacao ? 0.75 : 1;
   posicaoRitmo += direcaoRitmo * velocidadeRitmo * fatorRitmo;
   if (posicaoRitmo >= 97) { posicaoRitmo = 97; direcaoRitmo = -1; }
   if (posicaoRitmo <= 0) { posicaoRitmo = 0; direcaoRitmo = 1; }
   marcadorRitmo.style.left = posicaoRitmo + "%";
 
-  // Plataformas móveis
   for (const p of plataformas) {
     p.deltaX = 0;
     p.deltaY = 0;
@@ -485,17 +494,16 @@ function atualizar() {
   if (dragao.dashRecarga > 0) dragao.dashRecarga--;
   if (dragao.atacandoTempo > 0) dragao.atacandoTempo--;
 
-  // Movimento horizontal
   if (dragao.dashTempo > 0) {
     dragao.dashTempo--;
-    dragao.vx = dragao.direcao * 5.4;
+    dragao.vx = dragao.direcao * 6.5;
     dragao.vy = 0;
   } else {
     if (teclas.esquerda) {
-      dragao.vx = -2.4;
+      dragao.vx = -3.0;
       dragao.direcao = -1;
     } else if (teclas.direita) {
-      dragao.vx = 2.4;
+      dragao.vx = 3.0;
       dragao.direcao = 1;
     } else {
       dragao.vx = 0;
@@ -509,7 +517,6 @@ function atualizar() {
   if (dragao.x < 0) dragao.x = 0;
   if (dragao.x + dragao.largura > larguraFaseAtual) dragao.x = larguraFaseAtual - dragao.largura;
 
-  // Câmera suave acompanhando o dragão
   const alvoCam = dragao.x - LARGURA_TELA * 0.32;
   cameraX += (alvoCam - cameraX) * 0.14;
   cameraX = Math.max(0, Math.min(larguraFaseAtual - LARGURA_TELA, cameraX));
@@ -519,9 +526,9 @@ function atualizar() {
   for (const p of plataformas) {
     const pesAntes = dragao.y + dragao.altura - dragao.vy;
     if (
-      dragao.x + dragao.largura - 5 > p.x &&
-      dragao.x + 5 < p.x + p.w &&
-      pesAntes <= p.y + 6 &&
+      dragao.x + dragao.largura - 7 > p.x &&
+      dragao.x + 7 < p.x + p.w &&
+      pesAntes <= p.y + 8 &&
       dragao.y + dragao.altura >= p.y
     ) {
       dragao.y = p.y - dragao.altura;
@@ -531,24 +538,22 @@ function atualizar() {
     }
   }
 
-  if (dragao.y > ALTURA_TELA - 16) {
-    perderVida("🌋 Caiu na lava! Pule com firmeza entre as plataformas.");
+  if (dragao.y > ALTURA_TELA - 20) {
+    perderVida("🌋 Caiu no abismo de lava! Pule com firmeza entre as plataformas.");
     return;
   }
 
-  const caixaDragao = { x: dragao.x + 4, y: dragao.y + 4, w: dragao.largura - 8, h: dragao.altura - 5 };
+  const caixaDragao = { x: dragao.x + 6, y: dragao.y + 5, w: dragao.largura - 12, h: dragao.altura - 7 };
 
-  // Coleta de cristais
   for (const c of cristais) {
-    if (!c.coletado && colide(caixaDragao, { x: c.x, y: c.y, w: 8, h: 10 })) {
+    if (!c.coletado && colide(caixaDragao, { x: c.x, y: c.y, w: 10, h: 14 })) {
       c.coletado = true;
       pontos += 25;
       somCristal();
-      criarParticulas(c.x + 4, c.y + 5, "#2dd4bf", 8);
+      criarParticulas(c.x + 5, c.y + 7, "#2dd4bf", 10);
     }
   }
 
-  // Projéteis de fogo do dragão
   for (let i = projeteisDragao.length - 1; i >= 0; i--) {
     const f = projeteisDragao[i];
     f.x += f.vx;
@@ -561,13 +566,13 @@ function atualizar() {
         g.vida -= f.dano;
         g.piscarDano = 8;
         somHitInimigo();
-        criarParticulas(g.x + 10, g.y + 12, "#f97316", 12);
+        criarParticulas(g.x + 12, g.y + 16, "#f97316", 14);
 
         if (g.vida <= 0) {
           g.vivo = false;
           pontos += 120;
-          tremorTela = prefereMenosAnimacao ? 0 : 5;
-          mostrarFeedback("⚔️ Guerreiro derrotado! +120 pts", "acerto");
+          tremorTela = prefereMenosAnimacao ? 0 : 6;
+          mostrarFeedback("⚔️ Guardião derrotado! +120 pts", "acerto");
         } else {
           mostrarFeedback("🛡️ Armadura rachada! Acerte mais um fogo no ritmo!", "acerto");
         }
@@ -575,409 +580,137 @@ function atualizar() {
       }
     }
 
-    if (atingiu || f.x < cameraX - 30 || f.x > cameraX + LARGURA_TELA + 30) {
+    if (atingiu || f.x < cameraX - 40 || f.x > cameraX + LARGURA_TELA + 40) {
       projeteisDragao.splice(i, 1);
     }
   }
 
-  // Guerreiros
   for (const g of guerreiros) {
     if (!g.vivo) continue;
     if (g.piscarDano > 0) g.piscarDano--;
 
-    g.x += g.dir * (g.tipo === "escudeiro" ? 0.45 : 0.78);
+    g.x += g.dir * (g.tipo === "escudeiro" ? 0.55 : 0.92);
     if (g.x <= g.minX) { g.x = g.minX; g.dir = 1; }
     if (g.x >= g.maxX) { g.x = g.maxX; g.dir = -1; }
 
-    if (g.tipo === "arqueiro" && Math.abs(g.x - dragao.x) < 260) {
+    if (g.tipo === "arqueiro" && Math.abs(g.x - dragao.x) < 330) {
       g.recargaTiro--;
       if (g.recargaTiro <= 0) {
         g.recargaTiro = 110;
         const dirTiro = dragao.x < g.x ? -1 : 1;
         projeteisInimigos.push({
-          x: g.x + (dirTiro === 1 ? g.w : -8),
-          y: g.y + 10,
-          w: 9,
-          h: 3,
-          vx: dirTiro * 2.5
+          x: g.x + (dirTiro === 1 ? g.w : -11),
+          y: g.y + 14,
+          w: 11,
+          h: 4,
+          vx: dirTiro * 3.1
         });
       }
     }
 
     if (dragao.invulneravel <= 0 && dragao.dashTempo <= 0 && colide(caixaDragao, g)) {
-      perderVida("🛡️ Encostou no guerreiro! Use fogo no ritmo ou Dash (Shift).");
+      perderVida("🛡️ Encostou no guardião! Use fogo no ritmo ou Dash (Shift).");
       return;
     }
   }
 
-  // Flechas inimigas
   for (let i = projeteisInimigos.length - 1; i >= 0; i--) {
     const fl = projeteisInimigos[i];
     fl.x += fl.vx;
 
     if (dragao.invulneravel <= 0 && dragao.dashTempo <= 0 && colide(caixaDragao, fl)) {
       projeteisInimigos.splice(i, 1);
-      perderVida("🏹 Atingido por flecha! Pule ou use Dash (Shift) para atravessar.");
+      perderVida("🏹 Atingido por flecha sombria! Pule ou use Dash (Shift).");
       return;
     }
 
-    if (fl.x < cameraX - 40 || fl.x > cameraX + LARGURA_TELA + 40) {
+    if (fl.x < cameraX - 50 || fl.x > cameraX + LARGURA_TELA + 50) {
       projeteisInimigos.splice(i, 1);
     }
   }
 
-  // Partículas
   for (let i = particulas.length - 1; i >= 0; i--) {
     const pt = particulas[i];
     pt.x += pt.vx;
     pt.y += pt.vy;
-    pt.vy += 0.12;
+    pt.vy += 0.14;
     pt.vida--;
     if (pt.vida <= 0) particulas.splice(i, 1);
   }
 
   atualizarPainel();
 
-  // Vitória da fase
   const caixaBau = { x: bauTesouro.x, y: bauTesouro.y, w: bauTesouro.largura, h: bauTesouro.altura };
   if (colide(caixaDragao, caixaBau)) {
     pontos += 150;
     if (faseAtual < TOTAL_FASES) {
       somVitoria();
       faseAtual++;
-      mostrarFeedback(`🎸 Fase ${faseAtual - 1} concluída! Prepare-se para a Fase ${faseAtual}!`, "acerto");
+      mostrarFeedback(`🎸 ${obterNomeBioma(faseAtual - 1)} concluída! Entrando em: ${obterNomeBioma(faseAtual)}!`, "acerto");
       carregarFase(faseAtual);
     } else {
       finalizarJogo(
         true,
-        "Você atravessou todas as 6 fases da fortaleza vulcânica e conquistou o tesouro do MetalDragon!"
+        "Você conquistou a Cidadela Rúnica, a Fortaleza Dracônica e o Monte Vulcânico!"
       );
     }
   }
 }
 
 // ============================================================
-// RENDERIZAÇÃO PIXEL ART (ESTÉTICA DA IMAGEM DE REFERÊNCIA)
+// RENDERIZAÇÃO 16-BIT DE ALTA DENSIDADE (3 BIOMAS + DRAGÃO DETALHADO)
 // ============================================================
 function px(x, y, w, h, cor) {
   ctx.fillStyle = cor;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function desenharCenarioParallax() {
-  px(0, 0, LARGURA_TELA, 72, "#140924");
-  px(0, 72, LARGURA_TELA, 66, "#210e38");
-  px(0, 138, LARGURA_TELA, 82, "#30144d");
+// BIOMA 1 (Fases 1-2): Cidadela das Runas Roxas (Inspirado na Imagem 1)
+function desenharBiomaCidadelaRunica() {
+  // Céu roxo-azulado com nuvens texturizadas
+  px(0, 0, LARGURA_TELA, 95, "#191538");
+  px(0, 95, LARGURA_TELA, 95, "#26204f");
+  px(0, 190, LARGURA_TELA, 110, "#342c66");
 
-  const luaX = 360 - Math.round(cameraX * 0.05);
-  px(luaX, 20, 32, 32, "#5b21b6");
-  px(luaX + 2, 22, 28, 28, "#2dd4bf");
-  px(luaX + 4, 24, 24, 24, "#99f6e4");
-  px(luaX + 18, 28, 6, 6, "#5eead4");
+  // Nuvens em camadas
+  const offNuvem = Math.round(cameraX * 0.08) % 320;
+  for (let n = -320; n < LARGURA_TELA + 320; n += 320) {
+    const nx = n - offNuvem;
+    px(nx + 20, 26, 90, 14, "#3b3373");
+    px(nx + 35, 20, 60, 8, "#4c438f");
+    px(nx + 180, 48, 110, 16, "#3b3373");
+    px(nx + 200, 42, 70, 8, "#4c438f");
+  }
 
-  const offsetMontanha = Math.round(cameraX * 0.25) % 240;
-  ctx.fillStyle = "#1c0b2e";
-  for (let m = -240; m < LARGURA_TELA + 240; m += 240) {
-    const base = m - offsetMontanha;
+  // Montanhas distantes roxas
+  const offMont = Math.round(cameraX * 0.2) % 320;
+  ctx.fillStyle = "#221c47";
+  for (let m = -320; m < LARGURA_TELA + 320; m += 320) {
+    const mx = m - offMont;
     ctx.beginPath();
-    ctx.moveTo(base, 188);
-    ctx.lineTo(base + 65, 76);
-    ctx.lineTo(base + 135, 188);
-    ctx.moveTo(base + 100, 188);
-    ctx.lineTo(base + 175, 62);
-    ctx.lineTo(base + 255, 188);
+    ctx.moveTo(mx, 260);
+    ctx.lineTo(mx + 95, 110);
+    ctx.lineTo(mx + 190, 260);
+    ctx.moveTo(mx + 140, 260);
+    ctx.lineTo(mx + 245, 92);
+    ctx.lineTo(mx + 340, 260);
     ctx.fill();
   }
 
-  const offsetTorres = Math.round(cameraX * 0.5) % 320;
-  for (let t = -320; t < LARGURA_TELA + 320; t += 320) {
-    const tx = t - offsetTorres;
-    px(tx + 40, 95, 34, 95, "#26113d");
-    px(tx + 40, 95, 34, 4, "#fb923c");
-    px(tx + 46, 110, 6, 12, "#f97316");
-    px(tx + 62, 110, 6, 12, "#f97316");
+  // Torres góticas do castelo com RUNAS ARCANAS EM BRASA (vermelho/laranja)
+  const offCastelo = Math.round(cameraX * 0.45) % 420;
+  for (let c = -420; c < LARGURA_TELA + 420; c += 420) {
+    const cx = c - offCastelo;
+    // Torre principal pontiaguda
+    px(cx + 60, 88, 54, 172, "#1c1836");
+    px(cx + 63, 92, 48, 168, "#2b2552");
+    // Telhado cônico gótico
+    ctx.fillStyle = "#16122b";
+    ctx.beginPath();
+    ctx.moveTo(cx + 56, 88);
+    ctx.lineTo(cx + 87, 34);
+    ctx.lineTo(cx + 118, 88);
+    ctx.fill();
 
-    px(tx + 185, 138, 24, 48, "#180c26");
-    px(tx + 185, 138, 24, 2, "#2dd4bf");
-    px(tx + 190, 144, 14, 14, "#3b1d5e");
-    px(tx + 193, 147, 8, 8, "#0f0718");
-    px(tx + 190, 163, 14, 14, "#3b1d5e");
-    px(tx + 193, 166, 8, 8, "#0f0718");
-  }
-}
-
-function desenharPlataformas() {
-  for (const p of plataformas) {
-    if (p.x + p.w < cameraX - 20 || p.x > cameraX + LARGURA_TELA + 20) continue;
-
-    px(p.x - 1, p.y - 1, p.w + 2, p.h + 2, "#0d0617");
-    px(p.x, p.y, p.w, p.h, "#2e1a47");
-    px(p.x, p.y, p.w, 3, "#34d399");
-    px(p.x, p.y + 3, p.w, 2, "#0d9488");
-    px(p.x, p.y + 5, p.w, 2, "#7c2d12");
-
-    for (let tx = p.x + 4; tx < p.x + p.w - 10; tx += 16) {
-      px(tx, p.y + 9, 11, 5, "#432566");
-      px(tx, p.y + 9, 11, 1, "#6d3fa3");
-      if (p.h > 22) {
-        px(tx + 5, p.y + 17, 11, 5, "#1f1033");
-      }
-    }
-  }
-}
-
-function desenharDragao() {
-  if (dragao.invulneravel > 0 && Math.floor(dragao.invulneravel / 3) % 2 === 0) return;
-
-  ctx.save();
-  const cx = Math.round(dragao.x + dragao.largura / 2);
-  const cy = Math.round(dragao.y);
-  ctx.translate(cx, cy);
-  ctx.scale(dragao.direcao, 1);
-
-  if (dragao.dashTempo > 0) {
-    px(-22, 4, 14, 20, "rgba(45, 212, 191, 0.45)");
-  }
-
-  const ondaCauda = Math.floor(frameContador / 6) % 2;
-
-  // Contorno escuro externo
-  px(-21, 12 + ondaCauda, 11, 8, "#160b29");
-  px(-12, 9, 18, 16, "#160b29");
-  px(-3, 0, 16, 12, "#160b29");
-
-  // Cauda serpentina com ponta roxa/bronze
-  px(-20, 13 + ondaCauda, 9, 5, "#5b21b6");
-  px(-19, 14 + ondaCauda, 6, 2, "#fb923c");
-  px(-13, 14, 5, 6, "#2dd4bf");
-  px(-12, 15, 3, 3, "#bef264");
-
-  // Corpo com escamas verde-menta, ciano e amarelo-lima
-  px(-10, 10, 15, 13, "#34d399");
-  px(-8, 11, 2, 2, "#bef264");
-  px(-4, 12, 2, 2, "#a7f3d0");
-  px(-7, 15, 2, 2, "#2dd4bf");
-  px(-2, 11, 2, 2, "#bef264");
-
-  // Barriga segmentada em roxo e bronze/laranja
-  px(-9, 17, 12, 6, "#4c1d95");
-  px(-8, 18, 3, 4, "#c2410c");
-  px(-4, 18, 3, 4, "#ea580c");
-  px(0, 18, 3, 4, "#c2410c");
-
-  // Espinhos dorsais roxos
-  px(-9, 8, 3, 2, "#6d28d9");
-  px(-5, 7, 3, 3, "#7c3aed");
-  px(-4, 7, 1, 1, "#f472b6");
-
-  // Garras articuladas
-  const passo = dragao.vx !== 0 && dragao.noChao ? (Math.floor(frameContador / 5) % 2 === 0 ? -1 : 1) : 0;
-  px(-7, 23 + passo, 4, 4, "#34d399");
-  px(-8, 26 + passo, 6, 2, "#fde047");
-  px(2, 23 - passo, 4, 4, "#34d399");
-  px(1, 26 - passo, 6, 2, "#fde047");
-
-  // Cabeça, chifres retorcidos e bigode dracônico
-  px(-2, 1, 14, 10, "#34d399");
-  px(9, 4, 6, 6, "#6ee7b7");
-  px(-2, 8, 9, 3, "#5b21b6");
-  px(10, 8, 4, 2, "#4c1d95");
-
-  px(-4, -3, 3, 4, "#581c87");
-  px(-7, -6, 4, 3, "#6b21a8");
-  px(-6, -6, 2, 1, "#fde047");
-  px(1, -4, 3, 5, "#581c87");
-  px(2, -7, 3, 3, "#ea580c");
-  px(3, -7, 2, 1, "#fef08a");
-
-  // Olho âmbar
-  px(5, 3, 4, 4, "#1e1b4b");
-  px(6, 3, 3, 3, "#f97316");
-  px(7, 3, 1, 1, "#fef08a");
-
-  // Bigode oriental dourado
-  px(12, 7, 3, 2, "#fde047");
-  px(14, 9 + ondaCauda, 2, 3, "#facc15");
-
-  // Guitarra elétrica Flying V
-  px(0, 14, 9, 4, "#db2777");
-  px(8, 13, 8, 2, "#fde047");
-
-  ctx.restore();
-}
-
-function desenharGuerreiros() {
-  for (const g of guerreiros) {
-    if (!g.vivo) continue;
-    if (g.x + g.w < cameraX - 20 || g.x > cameraX + LARGURA_TELA + 20) continue;
-
-    const x = Math.round(g.x);
-    const y = Math.round(g.y);
-
-    if (g.maxVida > 1) {
-      px(x + 1, y - 7, 18, 4, "#0d0617");
-      px(x + 2, y - 6, Math.round((g.vida / g.maxVida) * 16), 2, "#ef4444");
-    }
-
-    px(x + 3, y, 14, 24, "#0d0617");
-
-    const corMetal = g.piscarDano > 0 ? "#ffffff" : (g.tipo === "escudeiro" ? "#7e22ce" : "#64748b");
-    const corBrilho = g.tipo === "escudeiro" ? "#c084fc" : "#cbd5e1";
-
-    px(x + 4, y + 8, 12, 12, corMetal);
-    px(x + 4, y + 8, 12, 2, corBrilho);
-    px(x + 5, y + 1, 10, 7, "#94a3b8");
-    px(x + 6, y + 4, 8, 2, "#09050f");
-
-    if (g.tipo === "escudeiro") {
-      px(x + 8, y - 2, 4, 3, "#38bdf8");
-      px(x + (g.dir === -1 ? 0 : 14), y + 6, 6, 14, "#1e1b4b");
-      px(x + (g.dir === -1 ? 1 : 15), y + 7, 4, 12, "#2dd4bf");
-    } else if (g.tipo === "arqueiro") {
-      px(x + 5, y, 10, 3, "#15803d");
-      px(x + (g.dir === -1 ? 2 : 16), y + 6, 2, 12, "#fb923c");
-    } else {
-      px(x + 8, y - 2, 4, 3, "#f43f5e");
-      px(x + (g.dir === -1 ? 2 : 16), y + 3, 2, 11, "#f8fafc");
-    }
-
-    px(x + 5, y + 20, 4, 4, "#311042");
-    px(x + 11, y + 20, 4, 4, "#311042");
-  }
-}
-
-function desenharCristaisBauProjeteis() {
-  const flutuar = Math.floor(frameContador / 12) % 2;
-  for (const c of cristais) {
-    if (c.coletado) continue;
-    if (c.x < cameraX - 20 || c.x > cameraX + LARGURA_TELA + 20) continue;
-    px(c.x + 2, c.y + flutuar, 4, 10, "#0d9488");
-    px(c.x, c.y + 2 + flutuar, 8, 6, "#2dd4bf");
-    px(c.x + 2, c.y + 3 + flutuar, 3, 3, "#fef08a");
-  }
-
-  px(bauTesouro.x - 1, bauTesouro.y - 1, 26, 24, "#0d0617");
-  px(bauTesouro.x, bauTesouro.y + 6, 24, 16, "#7c2d12");
-  px(bauTesouro.x + 1, bauTesouro.y, 22, 7, "#c2410c");
-  px(bauTesouro.x, bauTesouro.y + 6, 24, 2, "#fde047");
-  px(bauTesouro.x + 10, bauTesouro.y + 4, 4, 6, "#fef08a");
-
-  for (const f of projeteisDragao) {
-    px(f.x - 1, f.y - 1, f.w + 2, f.h + 2, "#160b29");
-    px(f.x, f.y, f.w, f.h, f.critico ? "#2dd4bf" : "#f97316");
-    px(f.x + 2, f.y + 2, f.w - 4, f.h - 4, f.critico ? "#fef08a" : "#fde047");
-  }
-
-  for (const fl of projeteisInimigos) {
-    px(fl.x, fl.y, fl.w, fl.h, "#f8fafc");
-    px(fl.vx < 0 ? fl.x : fl.x + fl.w - 2, fl.y - 1, 2, 5, "#f43f5e");
-  }
-
-  for (const pt of particulas) {
-    px(pt.x, pt.y, pt.tamanho, pt.tamanho, pt.cor);
-  }
-}
-
-function desenharLavaFrente() {
-  const onda = Math.floor(frameContador / 9) % 2;
-  px(0, ALTURA_TELA - 16, LARGURA_TELA, 16, "#991b1b");
-  px(0, ALTURA_TELA - 16, LARGURA_TELA, 4, "#ea580c");
-  for (let lx = onda * 12; lx < LARGURA_TELA; lx += 24) {
-    px(lx, ALTURA_TELA - 15, 10, 2, "#fde047");
-  }
-}
-
-function desenhar() {
-  ctx.save();
-  ctx.scale(ESCALA_PIXEL, ESCALA_PIXEL);
-
-  if (tremorTela > 0) {
-    ctx.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
-  }
-
-  desenharCenarioParallax();
-
-  ctx.save();
-  ctx.translate(-Math.round(cameraX), 0);
-  desenharPlataformas();
-  desenharCristaisBauProjeteis();
-  desenharGuerreiros();
-  desenharDragao();
-  ctx.restore();
-
-  desenharLavaFrente();
-
-  ctx.restore();
-}
-
-function loopPrincipal() {
-  atualizar();
-  desenhar();
-  requestAnimationFrame(loopPrincipal);
-}
-
-// ============================================================
-// EVENTOS DE TECLADO, TOQUE E PORTAL
-// ============================================================
-window.addEventListener("keydown", (e) => {
-  if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); teclas.esquerda = true; }
-  if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); teclas.direita = true; }
-  if (["ArrowUp", "Space", "KeyW"].includes(e.code)) { e.preventDefault(); acionarPulo(); }
-  if (["ShiftLeft", "ShiftRight", "KeyK"].includes(e.code)) { e.preventDefault(); acionarDash(); }
-  if (["Enter", "KeyF", "KeyJ"].includes(e.code)) { e.preventDefault(); acionarAtaqueRitmo(); }
-});
-
-window.addEventListener("keyup", (e) => {
-  if (["ArrowLeft", "KeyA"].includes(e.code)) teclas.esquerda = false;
-  if (["ArrowRight", "KeyD"].includes(e.code)) teclas.direita = false;
-});
-
-function vincularBotaoSegurar(botao, direcao) {
-  const ativar = (e) => { e.preventDefault(); teclas[direcao] = true; };
-  const desativar = (e) => { e.preventDefault(); teclas[direcao] = false; };
-  botao.addEventListener("mousedown", ativar);
-  botao.addEventListener("mouseup", desativar);
-  botao.addEventListener("mouseleave", desativar);
-  botao.addEventListener("touchstart", ativar, { passive: false });
-  botao.addEventListener("touchend", desativar, { passive: false });
-}
-
-vincularBotaoSegurar(btnEsq, "esquerda");
-vincularBotaoSegurar(btnDir, "direita");
-
-btnPular.addEventListener("click", acionarPulo);
-btnDash.addEventListener("click", acionarDash);
-btnAtacar.addEventListener("click", acionarAtaqueRitmo);
-botaoComecar.addEventListener("click", iniciarJogo);
-botaoReiniciar.addEventListener("click", iniciarJogo);
-
-botaoTema.addEventListener("click", () => {
-  document.body.classList.toggle("tema-claro");
-  notificarAlturaPortal();
-});
-
-function notificarAlturaPortal() {
-  window.parent.postMessage({ type: "vrgame:resize", height: document.documentElement.scrollHeight }, "*");
-}
-
-window.addEventListener("message", (e) => {
-  const dados = e.data;
-  if (!dados || typeof dados !== "object") return;
-  if (dados.type === "vrgame:theme") {
-    document.body.classList.toggle("tema-claro", dados.theme === "light");
-    notificarAlturaPortal();
-  }
-  if (dados.type === "vrgame:fullscreen") {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
-  }
-});
-
-window.addEventListener("resize", notificarAlturaPortal);
-window.addEventListener("load", () => {
-  desenhar();
-  window.parent.postMessage({ type: "vrgame:ready" }, "*");
-  notificarAlturaPortal();
-});
-
-requestAnimationFrame(loopPrincipal);
+    // Vitrais e runas brilhantes vermelhas/laranjas nas paredes
+    px(cx + 72, 10
