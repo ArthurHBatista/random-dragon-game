@@ -1,7 +1,7 @@
 // ============================================================
-// METAL DRAGON - Edição Pixel Art Renderizada & Fases Longas
-// Inspiração visual: Escamas Ciano/Verde-Menta, Sombras Roxas/Bronze,
-// Contornos Escuros e Iluminação Punk/Vulcânica
+// METAL DRAGON - Edição Renderizada & Fases Longas (v2.0)
+// Estética: Escamas Ciano/Verde-Menta, Sombras Roxas/Bronze,
+// Contornos Escuros e Câmera em Paralaxe
 // Autor: Arthur ("Thurzin") - Turma 8C
 // ============================================================
 
@@ -9,12 +9,11 @@ const canvas = document.getElementById("tela-jogo");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-// Grade interna de pixels nítidos ampliada 2x no canvas (960x440)
 const LARGURA_TELA = 480;
 const ALTURA_TELA = 220;
 const ESCALA_PIXEL = 2;
 
-// Elementos da interface
+// Elementos do HUD
 const vidasTexto = document.getElementById("vidas-texto");
 const faseTexto = document.getElementById("fase-texto");
 const comboTexto = document.getElementById("combo-texto");
@@ -41,7 +40,7 @@ const btnAtacar = document.getElementById("btn-atacar");
 
 const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Constantes físicas e de mundo
+// Constantes do mundo
 const TOTAL_FASES = 6;
 const PONTOS_MAXIMOS = 3500;
 const CHAO_Y = 186;
@@ -60,7 +59,7 @@ let frameContador = 0;
 let tremorTela = 0;
 let timerFeedback = null;
 
-// Câmera para fases longas
+// Câmera e extensão da fase
 let cameraX = 0;
 let larguraFaseAtual = 1500;
 
@@ -72,7 +71,7 @@ let velocidadeRitmo = 1.3;
 // Controles ativos
 const teclas = { esquerda: false, direita: false };
 
-// Dragão Serpentino Punk (inspirado na arte de referência)
+// Dragão Serpentino Renderizado
 const dragao = {
   x: 24,
   y: CHAO_Y - 28,
@@ -98,7 +97,7 @@ let particulas = [];
 let bauTesouro = { x: 1400, y: CHAO_Y - 22, largura: 24, altura: 22 };
 
 // ============================================================
-// ÁUDIO CHIPTUNE / HEAVY METAL OFFLINE
+// ÁUDIO CHIPTUNE / HEAVY METAL OFFLINE (Web Audio API)
 // ============================================================
 let audioCtx = null;
 
@@ -135,7 +134,7 @@ function somVitoria() {
 }
 
 // ============================================================
-// FEEDBACK E PAINEL
+// FEEDBACK E ATUALIZAÇÃO DO HUD
 // ============================================================
 function mostrarFeedback(texto, tipo) {
   feedbackBanner.textContent = texto;
@@ -169,7 +168,7 @@ function criarParticulas(x, y, cor, quantidade = 10) {
 }
 
 // ============================================================
-// GERADOR DAS 6 FASES LONGAS (1400px a 2200px DE EXTENSÃO)
+// GERADOR DAS 6 FASES LONGAS (1400px A 2200px)
 // ============================================================
 function carregarFase(num) {
   dragao.x = 24;
@@ -194,7 +193,6 @@ function carregarFase(num) {
   zonaAlvo.style.left = (50 - larguraZona / 2) + "%";
   zonaAlvo.style.width = larguraZona + "%";
 
-  // Número de trechos cresce conforme a fase (de 6 a 11 trechos longos)
   const totalTrechos = 5 + num;
   let cursorX = 0;
 
@@ -226,7 +224,7 @@ function carregarFase(num) {
     };
     plataformas.push(plat);
 
-    // Adiciona cristais de energia musical acima da plataforma
+    // Cristais de energia dracônica
     cristais.push({
       x: plat.x + Math.round(plat.w * 0.35),
       y: plat.y - 26,
@@ -240,7 +238,7 @@ function carregarFase(num) {
       });
     }
 
-    // Adiciona inimigos nas plataformas firmes
+    // Guerreiros variados nas plataformas firmes
     if (!ehMovelX && !ehMovelY && plat.w >= 115) {
       let tipo = "soldado";
       let vidaInimigo = 1;
@@ -274,7 +272,7 @@ function carregarFase(num) {
     cursorX += larguraPlat + (ehMovelX ? 30 : 0);
   }
 
-  // Plataforma final da arena do baú
+  // Arena final com guardião e baú
   cursorX += 28;
   const platFinal = {
     x: cursorX,
@@ -287,7 +285,6 @@ function carregarFase(num) {
   };
   plataformas.push(platFinal);
 
-  // Guardião final da fase antes do baú
   guerreiros.push({
     tipo: num >= 3 ? "escudeiro" : "soldado",
     x: platFinal.x + 55,
@@ -316,7 +313,7 @@ function carregarFase(num) {
 }
 
 // ============================================================
-// CONTROLES DE AÇÃO E COMBATE
+// AÇÕES DO JOGADOR
 // ============================================================
 function acionarPulo() {
   if (estadoJogo !== "jogando") return;
@@ -484,7 +481,6 @@ function atualizar() {
     }
   }
 
-  // Contadores do dragão
   if (dragao.invulneravel > 0) dragao.invulneravel--;
   if (dragao.dashRecarga > 0) dragao.dashRecarga--;
   if (dragao.atacandoTempo > 0) dragao.atacandoTempo--;
@@ -510,18 +506,16 @@ function atualizar() {
   dragao.x += dragao.vx;
   dragao.y += dragao.vy;
 
-  // Limites do mapa longo
   if (dragao.x < 0) dragao.x = 0;
   if (dragao.x + dragao.largura > larguraFaseAtual) dragao.x = larguraFaseAtual - dragao.largura;
 
-  // Atualiza câmera suave acompanhando o dragão
+  // Câmera suave acompanhando o dragão
   const alvoCam = dragao.x - LARGURA_TELA * 0.32;
   cameraX += (alvoCam - cameraX) * 0.14;
   cameraX = Math.max(0, Math.min(larguraFaseAtual - LARGURA_TELA, cameraX));
 
   dragao.noChao = false;
 
-  // Colisão com plataformas
   for (const p of plataformas) {
     const pesAntes = dragao.y + dragao.altura - dragao.vy;
     if (
@@ -537,7 +531,6 @@ function atualizar() {
     }
   }
 
-  // Caiu na lava
   if (dragao.y > ALTURA_TELA - 16) {
     perderVida("🌋 Caiu na lava! Pule com firmeza entre as plataformas.");
     return;
@@ -545,7 +538,7 @@ function atualizar() {
 
   const caixaDragao = { x: dragao.x + 4, y: dragao.y + 4, w: dragao.largura - 8, h: dragao.altura - 5 };
 
-  // Coleta de cristais musicais
+  // Coleta de cristais
   for (const c of cristais) {
     if (!c.coletado && colide(caixaDragao, { x: c.x, y: c.y, w: 8, h: 10 })) {
       c.coletado = true;
@@ -587,7 +580,7 @@ function atualizar() {
     }
   }
 
-  // Guerreiros (apenas os próximos da câmera agem)
+  // Guerreiros
   for (const g of guerreiros) {
     if (!g.vivo) continue;
     if (g.piscarDano > 0) g.piscarDano--;
@@ -596,7 +589,6 @@ function atualizar() {
     if (g.x <= g.minX) { g.x = g.minX; g.dir = 1; }
     if (g.x >= g.maxX) { g.x = g.maxX; g.dir = -1; }
 
-    // Arqueiro só atira quando está visível na tela
     if (g.tipo === "arqueiro" && Math.abs(g.x - dragao.x) < 260) {
       g.recargaTiro--;
       if (g.recargaTiro <= 0) {
@@ -618,7 +610,7 @@ function atualizar() {
     }
   }
 
-  // Flechas dos arqueiros
+  // Flechas inimigas
   for (let i = projeteisInimigos.length - 1; i >= 0; i--) {
     const fl = projeteisInimigos[i];
     fl.x += fl.vx;
@@ -646,7 +638,7 @@ function atualizar() {
 
   atualizarPainel();
 
-  // Vitória da fase ao tocar no baú
+  // Vitória da fase
   const caixaBau = { x: bauTesouro.x, y: bauTesouro.y, w: bauTesouro.largura, h: bauTesouro.altura };
   if (colide(caixaDragao, caixaBau)) {
     pontos += 150;
@@ -665,7 +657,7 @@ function atualizar() {
 }
 
 // ============================================================
-// RENDERIZAÇÃO PIXEL ART DETALHADA (PALETA DA IMAGEM DE REFERÊNCIA)
+// RENDERIZAÇÃO PIXEL ART (ESTÉTICA DA IMAGEM DE REFERÊNCIA)
 // ============================================================
 function px(x, y, w, h, cor) {
   ctx.fillStyle = cor;
@@ -673,19 +665,16 @@ function px(x, y, w, h, cor) {
 }
 
 function desenharCenarioParallax() {
-  // Fundo céu roxo-profundo texturizado
   px(0, 0, LARGURA_TELA, 72, "#140924");
   px(0, 72, LARGURA_TELA, 66, "#210e38");
   px(0, 138, LARGURA_TELA, 82, "#30144d");
 
-  // Lua mística ciano/roxa (paralaxe bem lenta)
   const luaX = 360 - Math.round(cameraX * 0.05);
   px(luaX, 20, 32, 32, "#5b21b6");
   px(luaX + 2, 22, 28, 28, "#2dd4bf");
   px(luaX + 4, 24, 24, 24, "#99f6e4");
   px(luaX + 18, 28, 6, 6, "#5eead4");
 
-  // Cadeia de montanhas vulcânicas em camadas (paralaxe média)
   const offsetMontanha = Math.round(cameraX * 0.25) % 240;
   ctx.fillStyle = "#1c0b2e";
   for (let m = -240; m < LARGURA_TELA + 240; m += 240) {
@@ -700,17 +689,14 @@ function desenharCenarioParallax() {
     ctx.fill();
   }
 
-  // Pilares de pedra e amplificadores de rock no fundo (paralaxe 0.5x)
   const offsetTorres = Math.round(cameraX * 0.5) % 320;
   for (let t = -320; t < LARGURA_TELA + 320; t += 320) {
     const tx = t - offsetTorres;
-    // Torre medieval roxa com brilho laranja
     px(tx + 40, 95, 34, 95, "#26113d");
     px(tx + 40, 95, 34, 4, "#fb923c");
     px(tx + 46, 110, 6, 12, "#f97316");
     px(tx + 62, 110, 6, 12, "#f97316");
 
-    // Amplificador gigante punk
     px(tx + 185, 138, 24, 48, "#180c26");
     px(tx + 185, 138, 24, 2, "#2dd4bf");
     px(tx + 190, 144, 14, 14, "#3b1d5e");
@@ -724,16 +710,12 @@ function desenharPlataformas() {
   for (const p of plataformas) {
     if (p.x + p.w < cameraX - 20 || p.x > cameraX + LARGURA_TELA + 20) continue;
 
-    // Contorno escuro (estilo pixel art renderizado)
     px(p.x - 1, p.y - 1, p.w + 2, p.h + 2, "#0d0617");
-
-    // Corpo roxo-ardósia com luz superior ciano/verde-menta e sombra bronze
     px(p.x, p.y, p.w, p.h, "#2e1a47");
     px(p.x, p.y, p.w, 3, "#34d399");
     px(p.x, p.y + 3, p.w, 2, "#0d9488");
     px(p.x, p.y + 5, p.w, 2, "#7c2d12");
 
-    // Textura de pedras com brilho e sombra (dithering)
     for (let tx = p.x + 4; tx < p.x + p.w - 10; tx += 16) {
       px(tx, p.y + 9, 11, 5, "#432566");
       px(tx, p.y + 9, 11, 1, "#6d3fa3");
@@ -744,7 +726,6 @@ function desenharPlataformas() {
   }
 }
 
-// Dragão Serpentino com escamas verde-menta/ciano, barriga roxa/bronze e chifres dourados
 function desenharDragao() {
   if (dragao.invulneravel > 0 && Math.floor(dragao.invulneravel / 3) % 2 === 0) return;
 
@@ -760,51 +741,48 @@ function desenharDragao() {
 
   const ondaCauda = Math.floor(frameContador / 6) % 2;
 
-  // --- CONTORNO ESCURO EXTERNO (#160b29) ---
+  // Contorno escuro externo
   px(-21, 12 + ondaCauda, 11, 8, "#160b29");
   px(-12, 9, 18, 16, "#160b29");
   px(-3, 0, 16, 12, "#160b29");
 
-  // --- CAUDA SERPENTINA COM PONTA ROXA/BRONZE ---
+  // Cauda serpentina com ponta roxa/bronze
   px(-20, 13 + ondaCauda, 9, 5, "#5b21b6");
   px(-19, 14 + ondaCauda, 6, 2, "#fb923c");
   px(-13, 14, 5, 6, "#2dd4bf");
   px(-12, 15, 3, 3, "#bef264");
 
-  // --- CORPO CURVO COM ESCAMAS TEXTURIZADAS (DITHERING) ---
+  // Corpo com escamas verde-menta, ciano e amarelo-lima
   px(-10, 10, 15, 13, "#34d399");
-  // Escamas brilhantes amarelo-lima e ciano
   px(-8, 11, 2, 2, "#bef264");
   px(-4, 12, 2, 2, "#a7f3d0");
   px(-7, 15, 2, 2, "#2dd4bf");
   px(-2, 11, 2, 2, "#bef264");
 
-  // Barriga segmentada em roxo e bronze/laranja (igual à imagem)
+  // Barriga segmentada em roxo e bronze/laranja
   px(-9, 17, 12, 6, "#4c1d95");
   px(-8, 18, 3, 4, "#c2410c");
   px(-4, 18, 3, 4, "#ea580c");
   px(0, 18, 3, 4, "#c2410c");
 
-  // Espinhos dorsais roxos com ponta clara
+  // Espinhos dorsais roxos
   px(-9, 8, 3, 2, "#6d28d9");
   px(-5, 7, 3, 3, "#7c3aed");
   px(-4, 7, 1, 1, "#f472b6");
 
-  // --- GARRAS ARTICULADAS ---
+  // Garras articuladas
   const passo = dragao.vx !== 0 && dragao.noChao ? (Math.floor(frameContador / 5) % 2 === 0 ? -1 : 1) : 0;
   px(-7, 23 + passo, 4, 4, "#34d399");
   px(-8, 26 + passo, 6, 2, "#fde047");
   px(2, 23 - passo, 4, 4, "#34d399");
   px(1, 26 - passo, 6, 2, "#fde047");
 
-  // --- CABEÇA DETALHADA, CHIFRES RETORCIDOS E BIGODE DRACÔNICO ---
+  // Cabeça, chifres retorcidos e bigode dracônico
   px(-2, 1, 14, 10, "#34d399");
   px(9, 4, 6, 6, "#6ee7b7");
-  // Sombras roxas na mandíbula e bochecha
   px(-2, 8, 9, 3, "#5b21b6");
   px(10, 8, 4, 2, "#4c1d95");
 
-  // Chifres longos retorcidos em roxo com brilho dourado/laranja
   px(-4, -3, 3, 4, "#581c87");
   px(-7, -6, 4, 3, "#6b21a8");
   px(-6, -6, 2, 1, "#fde047");
@@ -812,16 +790,16 @@ function desenharDragao() {
   px(2, -7, 3, 3, "#ea580c");
   px(3, -7, 2, 1, "#fef08a");
 
-  // Olho expressivo âmbar/dourado com brilho
+  // Olho âmbar
   px(5, 3, 4, 4, "#1e1b4b");
   px(6, 3, 3, 3, "#f97316");
   px(7, 3, 1, 1, "#fef08a");
 
-  // Bigode oriental dourado ondulando
+  // Bigode oriental dourado
   px(12, 7, 3, 2, "#fde047");
   px(14, 9 + ondaCauda, 2, 3, "#facc15");
 
-  // Guitarra elétrica Flying V nas garras
+  // Guitarra elétrica Flying V
   px(0, 14, 9, 4, "#db2777");
   px(8, 13, 8, 2, "#fde047");
 
@@ -836,19 +814,16 @@ function desenharGuerreiros() {
     const x = Math.round(g.x);
     const y = Math.round(g.y);
 
-    // Barra de vida
     if (g.maxVida > 1) {
       px(x + 1, y - 7, 18, 4, "#0d0617");
       px(x + 2, y - 6, Math.round((g.vida / g.maxVida) * 16), 2, "#ef4444");
     }
 
-    // Contorno escuro
     px(x + 3, y, 14, 24, "#0d0617");
 
     const corMetal = g.piscarDano > 0 ? "#ffffff" : (g.tipo === "escudeiro" ? "#7e22ce" : "#64748b");
     const corBrilho = g.tipo === "escudeiro" ? "#c084fc" : "#cbd5e1";
 
-    // Armadura com brilho superior e sombra roxa
     px(x + 4, y + 8, 12, 12, corMetal);
     px(x + 4, y + 8, 12, 2, corBrilho);
     px(x + 5, y + 1, 10, 7, "#94a3b8");
@@ -872,7 +847,6 @@ function desenharGuerreiros() {
 }
 
 function desenharCristaisBauProjeteis() {
-  // Cristais musicais flutuantes
   const flutuar = Math.floor(frameContador / 12) % 2;
   for (const c of cristais) {
     if (c.coletado) continue;
@@ -882,27 +856,23 @@ function desenharCristaisBauProjeteis() {
     px(c.x + 2, c.y + 3 + flutuar, 3, 3, "#fef08a");
   }
 
-  // Baú do tesouro no fim da fase longa
   px(bauTesouro.x - 1, bauTesouro.y - 1, 26, 24, "#0d0617");
   px(bauTesouro.x, bauTesouro.y + 6, 24, 16, "#7c2d12");
   px(bauTesouro.x + 1, bauTesouro.y, 22, 7, "#c2410c");
   px(bauTesouro.x, bauTesouro.y + 6, 24, 2, "#fde047");
   px(bauTesouro.x + 10, bauTesouro.y + 4, 4, 6, "#fef08a");
 
-  // Rajadas de fogo dracônico (ciano/dourado ou fogo punk)
   for (const f of projeteisDragao) {
     px(f.x - 1, f.y - 1, f.w + 2, f.h + 2, "#160b29");
     px(f.x, f.y, f.w, f.h, f.critico ? "#2dd4bf" : "#f97316");
     px(f.x + 2, f.y + 2, f.w - 4, f.h - 4, f.critico ? "#fef08a" : "#fde047");
   }
 
-  // Flechas inimigas
   for (const fl of projeteisInimigos) {
     px(fl.x, fl.y, fl.w, fl.h, "#f8fafc");
     px(fl.vx < 0 ? fl.x : fl.x + fl.w - 2, fl.y - 1, 2, 5, "#f43f5e");
   }
 
-  // Partículas
   for (const pt of particulas) {
     px(pt.x, pt.y, pt.tamanho, pt.tamanho, pt.cor);
   }
@@ -925,10 +895,8 @@ function desenhar() {
     ctx.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
   }
 
-  // Fundo com paralaxe em camadas
   desenharCenarioParallax();
 
-  // Mundo com câmera acompanhando o dragão nas fases longas
   ctx.save();
   ctx.translate(-Math.round(cameraX), 0);
   desenharPlataformas();
@@ -937,7 +905,6 @@ function desenhar() {
   desenharDragao();
   ctx.restore();
 
-  // Rio de lava brilhante na frente
   desenharLavaFrente();
 
   ctx.restore();
