@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalDragon HD-2D - Black Metal Edition</title>
+  <title>MetalDragon HD-2D - World Map & Black Metal Edition</title>
   <style>
     :root {
       --bg-pagina: #05020a;
@@ -122,24 +122,6 @@
       gap: 6px;
     }
 
-    .seletor-fase-topo {
-      min-height: 40px;
-      padding: 6px 10px;
-      background: #1a0f33;
-      color: #f8fafc;
-      border: 2px solid var(--borda-metal);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    body.tema-claro .seletor-fase-topo {
-      background: #f1f5f9;
-      color: #0f172a;
-    }
-
     .botao-pequeno {
       min-height: 40px;
       min-width: 44px;
@@ -203,6 +185,74 @@
       color: #ffffff;
     }
 
+    /* Sobreposição do Mapa de Fases */
+    .sobreposicao-mapa {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cabecalho-mapa {
+      background: rgba(10, 5, 24, 0.88);
+      border: 2px solid #8b5cf6;
+      border-radius: 10px;
+      padding: 8px 20px;
+      text-align: center;
+      pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    .cabecalho-mapa h1 {
+      font-size: 1.55rem;
+      color: #2dd4bf;
+      text-shadow: 0 0 12px rgba(45, 212, 191, 0.5), 2px 2px 0 #7c3aed;
+    }
+
+    .cabecalho-mapa p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .rodape-mapa {
+      background: rgba(10, 5, 24, 0.92);
+      border: 2px solid #f97316;
+      border-radius: 10px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      max-width: 960px;
+      pointer-events: auto;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.9);
+    }
+
+    .detalhes-fase-mapa {
+      text-align: left;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .detalhes-fase-mapa h3 {
+      font-size: 1.05rem;
+      color: #fde047;
+    }
+
+    .detalhes-fase-mapa p {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin-top: 3px;
+    }
+
     .sobreposicao {
       position: absolute;
       inset: 0;
@@ -213,88 +263,22 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 16px;
-      gap: 10px;
-      z-index: 10;
+      padding: 20px;
+      gap: 12px;
+      z-index: 12;
     }
 
-    .sobreposicao h1,
     .sobreposicao h2 {
-      font-size: 1.9rem;
+      font-size: 2rem;
       color: #2dd4bf;
       text-shadow: 0 0 14px rgba(45, 212, 191, 0.5), 3px 3px 0 #7c3aed;
     }
 
     .subtitulo {
       max-width: 720px;
-      font-size: 0.9rem;
-      line-height: 1.4;
+      font-size: 0.95rem;
+      line-height: 1.45;
       color: #e2e8f0;
-    }
-
-    .painel-seletor-inicio {
-      background: rgba(18, 9, 36, 0.9);
-      border: 2px solid #7c3aed;
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-      max-width: 720px;
-    }
-
-    .titulo-seletor {
-      font-size: 0.85rem;
-      font-weight: bold;
-      color: #f97316;
-      letter-spacing: 1px;
-    }
-
-    .grade-fases {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .btn-fase-card {
-      padding: 8px 6px;
-      background: #1e1136;
-      color: #e2e8f0;
-      border: 2px solid #4c1d95;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-fase-card:hover {
-      border-color: #2dd4bf;
-    }
-
-    .btn-fase-card.ativo {
-      background: linear-gradient(135deg, #5b21b6, #9d174d);
-      border-color: #fde047;
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
-    }
-
-    .regras-rapidas {
-      list-style: none;
-      font-size: 0.8rem;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      color: #f1f5f9;
-      background: rgba(30, 16, 58, 0.8);
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid #8b5cf6;
-      text-align: left;
-      width: 100%;
-      max-width: 720px;
     }
 
     .destaque-pontos {
@@ -305,15 +289,15 @@
 
     .botoes-inicio {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
     }
 
     .botao-principal {
       min-height: 46px;
-      padding: 10px 26px;
-      font-size: 1rem;
+      padding: 10px 24px;
+      font-size: 0.98rem;
       font-family: inherit;
       font-weight: bold;
       color: #ffffff;
@@ -326,8 +310,8 @@
 
     .botao-secundario {
       min-height: 46px;
-      padding: 10px 20px;
-      font-size: 0.95rem;
+      padding: 10px 18px;
+      font-size: 0.92rem;
       font-family: inherit;
       font-weight: bold;
       color: #2dd4bf;
@@ -380,9 +364,6 @@
       .controles-touch {
         grid-template-columns: 1fr 1fr 1fr;
       }
-      .grade-fases {
-        grid-template-columns: repeat(2, 1fr);
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -402,7 +383,7 @@
       </div>
       <div class="info-bloco">
         <span class="rotulo">FASE & BIOMA</span>
-        <span id="fase-texto" class="valor">1/6 • Cidadela Rúnica (0%)</span>
+        <span id="fase-texto" class="valor">Mapa Mundial</span>
       </div>
       <div class="info-bloco">
         <span class="rotulo">ENERGIA DRACÔNICA</span>
@@ -413,14 +394,9 @@
         <span id="pontos-texto" class="valor">0</span>
       </div>
       <div class="acoes-topo">
-        <select id="seletor-fase-topo" class="seletor-fase-topo" aria-label="Selecionar fase">
-          <option value="1">Fase 1 • Cidadela Rúnica I</option>
-          <option value="2">Fase 2 • Cidadela Rúnica II</option>
-          <option value="3">Fase 3 • Fortaleza Dracônica I</option>
-          <option value="4">Fase 4 • Fortaleza Dracônica II</option>
-          <option value="5">Fase 5 • Monte Vulcânico I</option>
-          <option value="6">Fase 6 • Monte Vulcânico II</option>
-        </select>
+        <button id="botao-abrir-mapa" class="botao-pequeno" type="button" aria-label="Abrir mapa de fases">
+          🗺️ Mapa de Fases
+        </button>
         <button id="botao-musica" class="botao-pequeno" type="button" aria-label="Ligar ou desligar música Black Metal">
           🤘 Black Metal: ON
         </button>
@@ -438,49 +414,42 @@
 
       <div id="feedback-banner" class="feedback-banner oculto" role="status" aria-live="polite"></div>
 
-      <div id="tela-inicio" class="sobreposicao">
-        <h1>🐉 METAL DRAGON HD-2D 🎸</h1>
-        <p class="subtitulo">
-          Trilha Black Metal procedural ao vivo, visual Pixel Art HD-2D quase 3D e dragão gigante animado!
-        </p>
-
-        <div class="painel-seletor-inicio">
-          <span class="titulo-seletor">⚔️ SELECIONE A FASE INICIAL:</span>
-          <div id="grade-fases-inicio" class="grade-fases">
-            <button type="button" class="btn-fase-card ativo" data-fase="1">1 • Cidadela Rúnica I</button>
-            <button type="button" class="btn-fase-card" data-fase="2">2 • Cidadela Rúnica II</button>
-            <button type="button" class="btn-fase-card" data-fase="3">3 • Fortaleza Dracônica I</button>
-            <button type="button" class="btn-fase-card" data-fase="4">4 • Fortaleza Dracônica II</button>
-            <button type="button" class="btn-fase-card" data-fase="5">5 • Monte Vulcânico I</button>
-            <button type="button" class="btn-fase-card" data-fase="6">6 • Monte Vulcânico II</button>
-          </div>
+      <!-- OVERLAY DO MAPA INTERATIVO DE FASES -->
+      <div id="overlay-mapa" class="sobreposicao-mapa">
+        <div class="cabecalho-mapa">
+          <h1>🐉 METAL DRAGON HD-2D — MAPA DO REINO 🎸</h1>
+          <p>Clique em um território no mapa (ou use ⬅️➡️) e entre na batalha ao som de Black Metal!</p>
         </div>
 
-        <ul class="regras-rapidas">
-          <li>⬅️➡️ <strong>MOVER:</strong> Setas Esquerda/Direita ou A / D</li>
-          <li>⬆️ <strong>PULO DUPLO & ASAS PLANADORAS:</strong> W, Espaço ou Seta Cima (aperte 2x e segure no ar!)</li>
-          <li>🔥 <strong>SOPRO DE FOGO:</strong> F, J ou Enter (100% dispara Super Chama de Plasma)</li>
-          <li>🌀 <strong>GOLPE DE CAUDA:</strong> G ou X (quebra escudos e rebate flechas)</li>
-          <li>⚡ <strong>DASH INVULNERÁVEL:</strong> Shift ou K (atravessa inimigos com rastro holográfico)</li>
-        </ul>
-
-        <div class="botoes-inicio">
-          <button id="botao-comecar" class="botao-principal" type="button">
-            🤘 INICIAR NA FASE SELECIONADA
-          </button>
-          <button id="botao-comecar-full" class="botao-secundario" type="button">
-            🖥️ JOGAR EM TELA CHEIA
-          </button>
+        <div class="rodape-mapa">
+          <div class="detalhes-fase-mapa">
+            <h3 id="mapa-titulo-fase">FASE 1 • CIDADELA RÚNICA (Dificuldade: ★☆☆☆☆)</h3>
+            <p id="mapa-desc-fase">Plataformas de pedra ancestral e cristais de mana. Ideal para aquecer as asas e o sopro de fogo.</p>
+          </div>
+          <div class="botoes-inicio">
+            <button id="botao-comecar" class="botao-principal" type="button">
+              🤘 ENTRAR NA FASE
+            </button>
+            <button id="botao-comecar-full" class="botao-secundario" type="button">
+              🖥️ TELA CHEIA
+            </button>
+          </div>
         </div>
       </div>
 
+      <!-- TELA DE FIM DE JOGO -->
       <div id="tela-fim" class="sobreposicao oculto">
         <h2 id="titulo-fim">FIM DE JOGO</h2>
         <p id="mensagem-fim" class="subtitulo"></p>
         <p id="resumo-pontos" class="destaque-pontos"></p>
-        <button id="botao-reiniciar" class="botao-principal" type="button">
-          🔄 JOGAR NOVAMENTE
-        </button>
+        <div class="botoes-inicio">
+          <button id="botao-reiniciar" class="botao-principal" type="button">
+            🔄 REPETIR FASE
+          </button>
+          <button id="botao-fim-mapa" class="botao-secundario" type="button">
+            🗺️ VOLTAR AO MAPA
+          </button>
+        </div>
       </div>
     </section>
 
@@ -512,20 +481,25 @@
       const energiaTexto = document.getElementById("energia-texto");
       const pontosTexto = document.getElementById("pontos-texto");
       const feedbackBanner = document.getElementById("feedback-banner");
-      const telaInicio = document.getElementById("tela-inicio");
+
+      const overlayMapa = document.getElementById("overlay-mapa");
+      const mapaTituloFase = document.getElementById("mapa-titulo-fase");
+      const mapaDescFase = document.getElementById("mapa-desc-fase");
+
       const telaFim = document.getElementById("tela-fim");
       const tituloFim = document.getElementById("titulo-fim");
       const mensagemFim = document.getElementById("mensagem-fim");
       const resumoPontos = document.getElementById("resumo-pontos");
 
-      const seletorFaseTopo = document.getElementById("seletor-fase-topo");
-      const botoesFaseInicio = document.querySelectorAll(".btn-fase-card");
+      const botaoAbrirMapa = document.getElementById("botao-abrir-mapa");
       const botaoMusica = document.getElementById("botao-musica");
       const botaoComecar = document.getElementById("botao-comecar");
       const botaoComecarFull = document.getElementById("botao-comecar-full");
       const botaoReiniciar = document.getElementById("botao-reiniciar");
+      const botaoFimMapa = document.getElementById("botao-fim-mapa");
       const botaoFullscreen = document.getElementById("botao-fullscreen");
       const botaoTema = document.getElementById("botao-tema");
+
       const btnEsq = document.getElementById("btn-esq");
       const btnDir = document.getElementById("btn-dir");
       const btnPular = document.getElementById("btn-pular");
@@ -536,13 +510,74 @@
       const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const TOTAL_FASES = 6;
-      const PONTOS_MAXIMOS = 4500;
+      const PONTOS_MAXIMOS = 5500;
       const CHAO_Y = 516;
       const GRAVIDADE = 0.76;
       const FORCA_PULO = -16.2;
 
-      let estadoJogo = "inicio";
-      let faseSelecionadaInicio = 1;
+      // Dados completos dos 6 Biomas e Nós do Mapa Mundial
+      const DADOS_FASES = [
+        {
+          id: 1,
+          nome: "Cidadela Rúnica",
+          dificuldade: "★☆☆☆☆",
+          cor: "#8b5cf6",
+          mapX: 165,
+          mapY: 365,
+          descricao: "Muralhas antigas iluminadas pela lua. Plataformas sólidas de pedra rúnica e guardas iniciais."
+        },
+        {
+          id: 2,
+          nome: "Floresta Sombria",
+          dificuldade: "★★☆☆☆",
+          cor: "#10b981",
+          mapX: 355,
+          mapY: 250,
+          descricao: "Bosque bioluminescente com Cogumelos-Mola gigantes, pontes suspensas móveis e arqueiros."
+        },
+        {
+          id: 3,
+          nome: "Abismo Cristalino",
+          dificuldade: "★★★☆☆",
+          cor: "#06b6d4",
+          mapX: 565,
+          mapY: 380,
+          descricao: "Cavernas gélidas! Plataformas de Gelo Escorregadio e Pontes de Cristal que desabam ao pisar."
+        },
+        {
+          id: 4,
+          nome: "Fortaleza Dracônica",
+          dificuldade: "★★★★☆",
+          cor: "#64748b",
+          mapX: 760,
+          mapY: 230,
+          descricao: "Cidadela de aço negro com Elevadores Verticais, Plataformas com Espinhos Retráteis e escudeiros."
+        },
+        {
+          id: 5,
+          nome: "Pico das Tempestades",
+          dificuldade: "★★★★★",
+          cor: "#3b82f6",
+          mapX: 955,
+          mapY: 345,
+          descricao: "Ruínas nas nuvens sob raios e Ventania Forte que empurra seu voo! Plataformas velozes."
+        },
+        {
+          id: 6,
+          nome: "Monte Vulcânico",
+          dificuldade: "★★★★★★",
+          cor: "#ef4444",
+          mapX: 1135,
+          mapY: 205,
+          descricao: "O coração do magma! Plataformas que afundam na lava, gêiseres de fogo e batalha final."
+        }
+      ];
+
+      let estadoJogo = "mapa"; // "mapa" | "jogando" | "fim"
+      let faseSelecionadaMapa = 1;
+      let fasesConcluidas = new Set();
+      let iconeDragaoMapa = { x: DADOS_FASES[0].mapX, y: DADOS_FASES[0].mapY };
+
       let faseAtual = 1;
       let vidas = 3;
       let pontos = 0;
@@ -554,6 +589,7 @@
 
       let cameraX = 0;
       let larguraFaseAtual = 4600;
+      let ventoAtualX = 0;
 
       const teclas = {
         esquerda: false,
@@ -570,6 +606,7 @@
         vy: 0,
         direcao: 1,
         noChao: true,
+        noGelo: false,
         pulosRestantes: 2,
         planando: false,
         invulneravel: 0,
@@ -585,6 +622,7 @@
       let plataformas = [];
       let inimigos = [];
       let cristais = [];
+      let geiseresLava = [];
       let projeteisDragao = [];
       let projeteisInimigos = [];
       let particulas = [];
@@ -592,131 +630,213 @@
       let bauTesouro = { x: 4000, y: CHAO_Y - 64, largura: 68, altura: 64 };
 
       // ============================================================
-      // MOTOR DE ÁUDIO & TRILHA BLACK METAL PROCEDURAL (WEB AUDIO API)
+      // MOTOR DE ÁUDIO BLACK METAL REALISTA (AMP SIM + REVERB + BLAST BEATS)
       // ============================================================
       let audioCtx = null;
       let musicaAtiva = true;
       let timerBlackMetal = null;
       let passoBlackMetal = 0;
-      let curvaDistorcaoCache = null;
+      let busGuitarra = null;
+      let busBateria = null;
+
+      function criarImpulsoReverb(ctxAudio, duracao = 1.6, decay = 2.8) {
+        const rate = ctxAudio.sampleRate;
+        const length = rate * duracao;
+        const impulse = ctxAudio.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+          }
+        }
+        return impulse;
+      }
+
+      function criarCurvaHighGain() {
+        const n = 44100;
+        const curva = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          // Saturação assimétrica estilo amplificador valvulado no talo
+          const sat = Math.tanh(x * 16) + 0.25 * Math.tanh(x * 32);
+          curva[i] = Math.max(-1, Math.min(1, sat * 0.85));
+        }
+        return curva;
+      }
 
       function garantirAudioCtx() {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+          // Cadeia de Amplificador + Caixa 4x12 + Reverb de Caverna para a Guitarra Black Metal
+          const shaper = audioCtx.createWaveShaper();
+          shaper.curve = criarCurvaHighGain();
+          shaper.oversample = "4x";
+
+          const hpCab = audioCtx.createBiquadFilter();
+          hpCab.type = "highpass";
+          hpCab.frequency.value = 180;
+
+          const midScoop = audioCtx.createBiquadFilter();
+          midScoop.type = "peaking";
+          midScoop.frequency.value = 650;
+          midScoop.Q.value = 1.4;
+          midScoop.gain.value = -7.5; // Corte de médios clássico do Black Metal
+
+          const lpCab = audioCtx.createBiquadFilter();
+          lpCab.type = "lowpass";
+          lpCab.frequency.value = 4400; // Simula alto-falante 4x12 sem chiado digital agudo
+
+          const convolver = audioCtx.createConvolver();
+          convolver.buffer = criarImpulsoReverb(audioCtx, 1.5, 2.6);
+
+          const wetGain = audioCtx.createGain();
+          wetGain.gain.value = 0.34; // Atmosfera fria de floresta/caverna
+
+          const dryGain = audioCtx.createGain();
+          dryGain.gain.value = 0.75;
+
+          const masterGuitarra = audioCtx.createGain();
+          masterGuitarra.gain.value = 0.14;
+
+          shaper.connect(hpCab);
+          hpCab.connect(midScoop);
+          midScoop.connect(lpCab);
+
+          lpCab.connect(dryGain);
+          lpCab.connect(convolver);
+          convolver.connect(wetGain);
+
+          dryGain.connect(masterGuitarra);
+          wetGain.connect(masterGuitarra);
+          masterGuitarra.connect(audioCtx.destination);
+
+          busGuitarra = shaper;
+
+          // Bus de Bateria com compressão pesada
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.ratio.value = 8;
+          comp.attack.value = 0.002;
+          comp.release.value = 0.12;
+          comp.connect(audioCtx.destination);
+          busBateria = comp;
         }
         if (audioCtx.state === "suspended") {
           audioCtx.resume();
         }
       }
 
-      function obterCurvaDistorcao(intensidade = 420) {
-        if (curvaDistorcaoCache) return curvaDistorcaoCache;
-        const n = 44100;
-        const curva = new Float32Array(n);
-        const deg = Math.PI / 180;
-        for (let i = 0; i < n; ++i) {
-          const x = (i * 2) / n - 1;
-          curva[i] = ((3 + intensidade) * x * 20 * deg) / (Math.PI + intensidade * Math.abs(x));
-        }
-        curvaDistorcaoCache = curva;
-        return curva;
-      }
-
-      function tocarGuitarraBlackMetal(freq, duracao) {
-        if (!audioCtx) return;
+      function tocarPalhetadaBlackMetal(freq, duracao, acento = false) {
+        if (!audioCtx || !busGuitarra) return;
         const agora = audioCtx.currentTime;
 
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        osc1.type = "sawtooth";
-        osc2.type = "sawtooth";
-        // Leve desafinação gélida estilo Black Metal norueguês
-        osc1.frequency.setValueAtTime(freq, agora);
-        osc2.frequency.setValueAtTime(freq * 1.007, agora);
+        // Power chord em oitavas + quinta (Tônica + Quinta + Oitava)
+        const freqs = [freq, freq * 1.498, freq * 2.004];
+        const env = audioCtx.createGain();
+        const pico = acento ? 0.55 : 0.38;
 
-        const shaper = audioCtx.createWaveShaper();
-        shaper.curve = obterCurvaDistorcao(480);
-        shaper.oversample = "2x";
+        env.gain.setValueAtTime(0.001, agora);
+        env.gain.linearRampToValueAtTime(pico, agora + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+        env.connect(busGuitarra);
 
-        const filtro = audioCtx.createBiquadFilter();
-        filtro.type = "bandpass";
-        filtro.frequency.setValueAtTime(1450, agora);
-        filtro.Q.setValueAtTime(1.1, agora);
-
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.001, agora);
-        gain.gain.linearRampToValueAtTime(0.055, agora + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
-
-        osc1.connect(shaper);
-        osc2.connect(shaper);
-        shaper.connect(filtro);
-        filtro.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc1.start(agora);
-        osc2.start(agora);
-        osc1.stop(agora + duracao);
-        osc2.stop(agora + duracao);
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = idx === 2 ? "square" : "sawtooth";
+          osc.frequency.setValueAtTime(f, agora);
+          osc.connect(env);
+          osc.start(agora);
+          osc.stop(agora + duracao + 0.01);
+        });
       }
 
-      function tocarBaixoSombrio(freq, duracao) {
+      function tocarBaixoMetal(freq, duracao) {
         if (!audioCtx) return;
         const agora = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq / 2, agora);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq * 0.5, agora);
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(340, agora);
 
         const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.08, agora);
+        gain.gain.setValueAtTime(0.16, agora);
         gain.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
 
-        osc.connect(gain);
+        osc.connect(lp);
+        lp.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(agora);
         osc.stop(agora + duracao);
       }
 
-      function tocarBateriaBlastBeat(passo) {
-        if (!audioCtx) return;
+      function tocarBateriaBlackMetal(passo) {
+        if (!audioCtx || !busBateria) return;
         const agora = audioCtx.currentTime;
 
-        // Bumbo duplo contínuo (Double Bass Drum)
+        // 1. Bumbo duplo (Kick com punch seco de pedal duplo)
         const oscKick = audioCtx.createOscillator();
         const gainKick = audioCtx.createGain();
         oscKick.type = "sine";
-        oscKick.frequency.setValueAtTime(115, agora);
-        oscKick.frequency.exponentialRampToValueAtTime(36, agora + 0.075);
-        gainKick.gain.setValueAtTime(0.14, agora);
-        gainKick.gain.exponentialRampToValueAtTime(0.001, agora + 0.08);
+        oscKick.frequency.setValueAtTime(145, agora);
+        oscKick.frequency.exponentialRampToValueAtTime(38, agora + 0.065);
+        gainKick.gain.setValueAtTime(0.32, agora);
+        gainKick.gain.exponentialRampToValueAtTime(0.001, agora + 0.075);
         oscKick.connect(gainKick);
-        gainKick.connect(audioCtx.destination);
+        gainKick.connect(busBateria);
         oscKick.start(agora);
-        oscKick.stop(agora + 0.085);
+        oscKick.stop(agora + 0.08);
 
-        // Caixa / Prato cortante (Blast Beat nos passos ímpares)
+        // 2. Caixa (Snare estalada nos tempos ímpares)
         if (passo % 2 === 1) {
-          const bufferSize = Math.floor(audioCtx.sampleRate * 0.06);
-          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = Math.random() * 2 - 1;
-          }
+          const bufLen = Math.floor(audioCtx.sampleRate * 0.075);
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+
           const noise = audioCtx.createBufferSource();
-          noise.buffer = buffer;
+          noise.buffer = buf;
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1600, agora);
+          bp.Q.value = 0.8;
+
+          const gSnare = audioCtx.createGain();
+          gSnare.gain.setValueAtTime(0.18, agora);
+          gSnare.gain.exponentialRampToValueAtTime(0.001, agora + 0.075);
+
+          noise.connect(bp);
+          bp.connect(gSnare);
+          gSnare.connect(busBateria);
+          noise.start(agora);
+        }
+
+        // 3. Prato Ride / China metálico constante
+        if (passo % 2 === 0) {
+          const bufLen = Math.floor(audioCtx.sampleRate * 0.11);
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+
+          const ride = audioCtx.createBufferSource();
+          ride.buffer = buf;
 
           const hp = audioCtx.createBiquadFilter();
           hp.type = "highpass";
-          hp.frequency.setValueAtTime(1800, agora);
+          hp.frequency.setValueAtTime(6500, agora);
 
-          const gainSnare = audioCtx.createGain();
-          gainSnare.gain.setValueAtTime(0.065, agora);
-          gainSnare.gain.exponentialRampToValueAtTime(0.001, agora + 0.06);
+          const gRide = audioCtx.createGain();
+          gRide.gain.setValueAtTime(passo % 8 === 0 ? 0.09 : 0.045, agora);
+          gRide.gain.exponentialRampToValueAtTime(0.001, agora + 0.11);
 
-          noise.connect(hp);
-          hp.connect(gainSnare);
-          gainSnare.connect(audioCtx.destination);
-          noise.start(agora);
+          ride.connect(hp);
+          hp.connect(gRide);
+          gRide.connect(busBateria);
+          ride.start(agora);
         }
       }
 
@@ -724,33 +844,32 @@
         if (!musicaAtiva || timerBlackMetal) return;
         garantirAudioCtx();
 
-        // Riff melódico sombrio em Mi Menor Harmônico / Frígio com trítonos (32 semicolcheias)
-        const riffNotas = [
-          164.81, 164.81, 164.81, 164.81, 196.00, 196.00, 233.08, 233.08, // E3 - G3 - Bb3 (Trítono)
-          246.94, 246.94, 246.94, 246.94, 196.00, 196.00, 174.61, 174.61, // B3 - G3 - F3
-          164.81, 164.81, 164.81, 164.81, 246.94, 246.94, 261.63, 261.63, // E3 - B3 - C4
-          233.08, 233.08, 196.00, 196.00, 174.61, 174.61, 155.56, 155.56  // Bb3 - G3 - F3 - D#3
+        // Progressão épica de Black Metal Melódico (64 semicolcheias = 2 compassos completos)
+        const riffEpico = [
+          // Compasso 1: Tremolo sombrio em Em -> Bb (Trítono) -> B -> G
+          164.81, 164.81, 164.81, 164.81, 164.81, 164.81, 196.00, 233.08,
+          246.94, 246.94, 246.94, 246.94, 233.08, 196.00, 174.61, 164.81,
+          // Compasso 2: Subida dramática em C -> B -> G -> F# -> E
+          261.63, 261.63, 261.63, 261.63, 246.94, 246.94, 246.94, 246.94,
+          196.00, 196.00, 185.00, 185.00, 164.81, 164.81, 146.83, 164.81
         ];
 
-        // 195 BPM em semicolcheias (~77ms por nota) = Tremolo picking autêntico!
+        // 205 BPM em semicolcheias (~73ms)
         timerBlackMetal = setInterval(() => {
           if (!musicaAtiva) return;
-          const idx = passoBlackMetal % riffNotas.length;
-          const freq = riffNotas[idx];
+          const idx = passoBlackMetal % riffEpico.length;
+          const freq = riffEpico[idx];
+          const acento = idx % 4 === 0;
 
-          // Tremolo picking contínuo
-          tocarGuitarraBlackMetal(freq, 0.085);
+          tocarPalhetadaBlackMetal(freq, 0.082, acento);
 
-          // Baixo acompanha a tônica a cada 4 batidas
           if (idx % 4 === 0) {
-            tocarBaixoSombrio(freq, 0.3);
+            tocarBaixoMetal(freq, 0.28);
           }
 
-          // Blast beat frenético
-          tocarBateriaBlastBeat(passoBlackMetal);
-
+          tocarBateriaBlackMetal(passoBlackMetal);
           passoBlackMetal++;
-        }, 78);
+        }, 73);
       }
 
       function pararBlackMetal() {
@@ -787,6 +906,7 @@
       }
 
       function somPulo(segundo = false) { tocarSom(segundo ? 420 : 285, "square", 0.12); }
+      function somMola() { tocarSom(220, "sine", 0.18, 0.14); setTimeout(() => tocarSom(560, "triangle", 0.18, 0.12), 45); }
       function somDash() { tocarSom(510, "sawtooth", 0.14, 0.11); }
       function somCauda() { tocarSom(185, "triangle", 0.15, 0.14); }
       function somCristal() { tocarSom(660, "sine", 0.1, 0.1); }
@@ -803,7 +923,7 @@
       }
 
       // ============================================================
-      // TELA CHEIA & SELETOR DE FASES
+      // TELA CHEIA & CONTROLE DO MAPA MUNDIAL
       // ============================================================
       function alternarTelaCheia() {
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -827,34 +947,43 @@
         notificarAlturaPortal();
       });
 
-      function selecionarFaseInterface(numFase) {
-        const num = Math.max(1, Math.min(TOTAL_FASES, Number(numFase) || 1));
-        faseSelecionadaInicio = num;
-        seletorFaseTopo.value = String(num);
-
-        botoesFaseInicio.forEach((btn) => {
-          btn.classList.toggle("ativo", Number(btn.dataset.fase) === num);
-        });
-
-        if (estadoJogo === "jogando") {
-          faseAtual = num;
-          carregarFase(faseAtual);
-          mostrarFeedback(`🗺️ Fase ${faseAtual} selecionada: ${obterNomeBioma(faseAtual)}!`, "acerto");
-        } else {
-          faseAtual = num;
-          carregarFase(faseAtual);
-        }
+      function atualizarInfoMapaUI() {
+        const info = DADOS_FASES[faseSelecionadaMapa - 1];
+        mapaTituloFase.textContent = `FASE ${info.id} • ${info.nome.toUpperCase()} (Dificuldade: ${info.dificuldade})`;
+        mapaDescFase.textContent = info.descricao;
+        faseTexto.textContent = `Mapa • Fase ${info.id}: ${info.nome}`;
       }
 
-      botoesFaseInicio.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selecionarFaseInterface(btn.dataset.fase);
-        });
-      });
+      function abrirMapaFases() {
+        estadoJogo = "mapa";
+        overlayMapa.classList.remove("oculto");
+        telaFim.classList.add("oculto");
+        feedbackBanner.classList.add("oculto");
+        atualizarInfoMapaUI();
+      }
 
-      seletorFaseTopo.addEventListener("change", (e) => {
-        selecionarFaseInterface(e.target.value);
-        e.target.blur(); // Devolve o foco para o teclado do jogo imediatamente
+      // Clique direto nos nós do Mapinha no Canvas
+      canvas.addEventListener("click", (e) => {
+        if (estadoJogo !== "mapa") return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = LARGURA_TELA / rect.width;
+        const scaleY = ALTURA_TELA / rect.height;
+        const clickX = (e.clientX - rect.left) * scaleX;
+        const clickY = (e.clientY - rect.top) * scaleY;
+
+        for (const no of DADOS_FASES) {
+          const dist = Math.hypot(clickX - no.mapX, clickY - no.mapY);
+          if (dist <= 44) {
+            if (faseSelecionadaMapa === no.id) {
+              iniciarFaseDoMapa(false);
+            } else {
+              faseSelecionadaMapa = no.id;
+              atualizarInfoMapaUI();
+              tocarSom(440, "triangle", 0.09, 0.08);
+            }
+            break;
+          }
+        }
       });
 
       // ============================================================
@@ -864,24 +993,23 @@
         feedbackBanner.textContent = texto;
         feedbackBanner.className = "feedback-banner " + (tipo === "acerto" ? "feedback-acerto" : "feedback-erro");
         if (timerFeedback) clearTimeout(timerFeedback);
-        timerFeedback = setTimeout(() => feedbackBanner.classList.add("oculto"), 2000);
+        timerFeedback = setTimeout(() => feedbackBanner.classList.add("oculto"), 2200);
       }
 
       function obterNomeBioma(num) {
-        if (num <= 2) return "Cidadela Rúnica";
-        if (num <= 4) return "Fortaleza Dracônica";
-        return "Monte Vulcânico";
+        return DADOS_FASES[num - 1]?.nome || "Cidadela Rúnica";
       }
 
       function atualizarPainel() {
-        const progresso = Math.min(100, Math.max(0, Math.round((dragao.x / (larguraFaseAtual - 240)) * 100)));
         vidasTexto.textContent = vidas > 0 ? "❤️".repeat(vidas) : "💀";
-        faseTexto.textContent = `${faseAtual}/6 • ${obterNomeBioma(faseAtual)} (${progresso}%)`;
+        if (estadoJogo === "mapa") {
+          faseTexto.textContent = `Mapa • Fase ${faseSelecionadaMapa}: ${obterNomeBioma(faseSelecionadaMapa)}`;
+        } else {
+          const progresso = Math.min(100, Math.max(0, Math.round((dragao.x / (larguraFaseAtual - 240)) * 100)));
+          faseTexto.textContent = `${faseAtual}/6 • ${obterNomeBioma(faseAtual)} (${progresso}%)`;
+        }
         energiaTexto.textContent = `⚡ ${Math.round(energiaFogo)}%`;
         pontosTexto.textContent = pontos;
-        if (seletorFaseTopo.value !== String(faseAtual)) {
-          seletorFaseTopo.value = String(faseAtual);
-        }
       }
 
       function criarParticulas(x, y, cor, quantidade = 18) {
@@ -915,8 +1043,17 @@
       }
 
       // ============================================================
-      // GERADOR DAS 6 FASES LONGAS COM PROFUNDIDADE 2.5D
+      // GERADOR DE FASES VARIADAS COM DIFICULDADE PROGRESSIVA
       // ============================================================
+      // Tipos de plataforma:
+      // "solida"  -> Pedra firme padrão
+      // "movelX"  -> Plataforma flutuante horizontal
+      // "movelY"  -> Elevador vertical
+      // "mola"    -> Cogumelo/Runa elástica que lança o dragão bem alto
+      // "gelo"    -> Gelo escorregadio (inércia)
+      // "fragil"  -> Ponte de cristal que treme e cai após pisar
+      // "espinho" -> Plataforma com armadilha de espinhos periódica
+      // "afunda"  -> Rocha vulcânica que afunda lentamente sob o peso
       function carregarFase(num) {
         dragao.x = 64;
         dragao.y = CHAO_Y - dragao.altura;
@@ -924,6 +1061,7 @@
         dragao.vy = 0;
         dragao.direcao = 1;
         dragao.noChao = true;
+        dragao.noGelo = false;
         dragao.pulosRestantes = 2;
         dragao.planando = false;
         dragao.invulneravel = 45;
@@ -933,6 +1071,7 @@
         dragao.rastrosDash = [];
         energiaFogo = 100;
         cameraX = 0;
+        ventoAtualX = 0;
 
         projeteisDragao = [];
         projeteisInimigos = [];
@@ -940,51 +1079,95 @@
         plataformas = [];
         inimigos = [];
         cristais = [];
+        geiseresLava = [];
 
-        const totalTrechos = 6 + num;
+        // Quanto maior a fase, mais longa e desafiadora ela fica
+        const totalTrechos = 6 + num * 2;
         let cursorX = 0;
 
-        plataformas.push({ x: 0, y: CHAO_Y, w: 480, h: ALTURA_TELA - CHAO_Y, baseX: 0, baseY: CHAO_Y, dir: 1 });
-        cursorX = 480;
+        plataformas.push({
+          tipo: "solida",
+          x: 0,
+          y: CHAO_Y,
+          w: 460,
+          h: ALTURA_TELA - CHAO_Y,
+          baseX: 0,
+          baseY: CHAO_Y,
+          dir: 1
+        });
+        cursorX = 460;
 
         for (let t = 1; t <= totalTrechos; t++) {
-          const buraco = 84 + ((t + num) % 3) * 24;
+          const buraco = 85 + num * 8 + ((t * 19) % 34);
           cursorX += buraco;
 
-          const ehMovelX = (t % 3 === 0 && num >= 2);
-          const ehMovelY = (t % 4 === 0 && num >= 3);
-          const larguraPlat = ehMovelX || ehMovelY ? 204 : 330 + ((t * 62) % 170);
-          const desnivel = ((t % 3) - 1) * 44;
-          const platY = Math.min(CHAO_Y, Math.max(350, CHAO_Y + desnivel));
+          // Escolhe o tipo de plataforma conforme o bioma e dificuldade
+          let tipoPlat = "solida";
+          if (num === 2) {
+            if (t % 3 === 0) tipoPlat = "movelX";
+            else if (t % 4 === 0) tipoPlat = "mola";
+          } else if (num === 3) {
+            if (t % 3 === 0) tipoPlat = "fragil";
+            else if (t % 2 === 0) tipoPlat = "gelo";
+            else if (t % 5 === 0) tipoPlat = "movelX";
+          } else if (num === 4) {
+            if (t % 3 === 0) tipoPlat = "movelY";
+            else if (t % 4 === 0) tipoPlat = "espinho";
+            else if (t % 5 === 0) tipoPlat = "movelX";
+          } else if (num === 5) {
+            if (t % 2 === 0) tipoPlat = "movelX";
+            else if (t % 3 === 0) tipoPlat = "fragil";
+            else if (t % 4 === 0) tipoPlat = "mola";
+          } else if (num === 6) {
+            if (t % 3 === 0) tipoPlat = "afunda";
+            else if (t % 4 === 0) tipoPlat = "espinho";
+            else if (t % 2 === 0) tipoPlat = "movelX";
+          }
+
+          let larguraPlat = 310 - num * 12 + ((t * 53) % 130);
+          if (tipoPlat === "movelX" || tipoPlat === "movelY") larguraPlat = 190;
+          if (tipoPlat === "fragil" || tipoPlat === "afunda") larguraPlat = 175;
+          if (tipoPlat === "mola") larguraPlat = 160;
+
+          const desnivel = ((t % 3) - 1) * (40 + num * 4);
+          const platY = Math.min(CHAO_Y, Math.max(310, CHAO_Y + desnivel));
 
           const plat = {
+            tipo: tipoPlat,
             x: cursorX,
             y: platY,
             w: larguraPlat,
-            h: ehMovelX || ehMovelY ? 38 : ALTURA_TELA - platY,
+            h: ["movelX", "movelY", "fragil", "afunda"].includes(tipoPlat) ? 36 : ALTURA_TELA - platY,
             baseX: cursorX,
             baseY: platY,
             dir: t % 2 === 0 ? 1 : -1,
-            movelX: ehMovelX ? 84 : 0,
-            movelY: ehMovelY ? 52 : 0,
-            vel: 1.3 + num * 0.18
+            movelX: tipoPlat === "movelX" ? 75 + num * 8 : 0,
+            movelY: tipoPlat === "movelY" ? 55 + num * 5 : 0,
+            vel: 1.25 + num * 0.24,
+            pisadaTempo: 0,
+            quedaVelocidade: 0,
+            espinhoTimer: (t * 25) % 120
           };
           plataformas.push(plat);
 
-          cristais.push({
-            x: plat.x + Math.round(plat.w * 0.32),
-            y: plat.y - 76,
-            coletado: false
-          });
-          if (plat.w > 340) {
-            cristais.push({
-              x: plat.x + Math.round(plat.w * 0.68),
-              y: plat.y - 96,
-              coletado: false
+          // Gêiser de lava nos buracos da Fase 6
+          if (num === 6 && t % 2 === 0) {
+            geiseresLava.push({
+              x: cursorX - buraco / 2 - 18,
+              w: 36,
+              timer: (t * 30) % 140
             });
           }
 
-          if (t % 2 === 1) {
+          // Cristais de energia
+          cristais.push({
+            x: plat.x + Math.round(plat.w * 0.5),
+            y: plat.y - (tipoPlat === "mola" ? 120 : 76),
+            coletado: false
+          });
+
+          // Inimigos voadores (Morcegos / Espíritos da Tempestade)
+          if (t % 2 === 1 || num >= 4) {
             inimigos.push({
               tipo: "morcego",
               x: plat.x + Math.round(plat.w * 0.5),
@@ -992,55 +1175,58 @@
               baseY: plat.y - 144,
               w: 52,
               h: 38,
-              minX: plat.x - 30,
-              maxX: plat.x + plat.w + 30,
+              minX: plat.x - 40,
+              maxX: plat.x + plat.w + 40,
               dir: -1,
-              vida: 1,
-              maxVida: 1,
+              vida: num >= 5 ? 2 : 1,
+              maxVida: num >= 5 ? 2 : 1,
               vivo: true,
               piscarDano: 0,
               escudoAtivo: false
             });
           }
 
-          if (!ehMovelX && !ehMovelY && plat.w >= 290) {
+          // Inimigos terrestres em plataformas seguras
+          if (["solida", "gelo"].includes(tipoPlat) && plat.w >= 230) {
             let tipo = "soldado";
-            let vidaInimigo = 2;
+            let vidaInimigo = 2 + Math.floor(num / 3);
             let escudoAtivo = false;
 
             if (num >= 2 && t % 2 === 0) {
               tipo = "arqueiro";
-              vidaInimigo = 2;
+              vidaInimigo = 2 + Math.floor(num / 4);
             }
-            if (num >= 2 && t % 3 === 0) {
+            if (num >= 3 && t % 3 === 0) {
               tipo = "escudeiro";
-              vidaInimigo = num >= 4 ? 4 : 3;
+              vidaInimigo = 3 + Math.floor(num / 2);
               escudoAtivo = true;
             }
 
             inimigos.push({
               tipo,
-              x: plat.x + Math.round(plat.w * 0.55),
+              x: plat.x + Math.round(plat.w * 0.5),
               y: plat.y - 70,
               w: 54,
               h: 70,
-              minX: plat.x + 24,
-              maxX: plat.x + plat.w - 78,
+              minX: plat.x + 20,
+              maxX: plat.x + plat.w - 74,
               dir: -1,
               vida: vidaInimigo,
               maxVida: vidaInimigo,
               vivo: true,
-              recargaTiro: 65 + (t * 15) % 45,
+              recargaTiro: Math.max(55, 110 - num * 8),
               piscarDano: 0,
               escudoAtivo
             });
           }
 
-          cursorX += larguraPlat + (ehMovelX ? 84 : 0);
+          cursorX += larguraPlat + (tipoPlat === "movelX" ? 75 + num * 8 : 0);
         }
 
-        cursorX += 76;
+        // Plataforma Final com Guardião de Elite e Baú
+        cursorX += 84;
         const platFinal = {
+          tipo: "solida",
           x: cursorX,
           y: CHAO_Y - 24,
           w: 480,
@@ -1063,7 +1249,7 @@
           vida: 3 + num,
           maxVida: 3 + num,
           vivo: true,
-          recargaTiro: 80,
+          recargaTiro: 75,
           piscarDano: 0,
           escudoAtivo: true
         });
@@ -1223,18 +1409,17 @@
         }
       }
 
-      function iniciarJogo(comTelaCheia = false) {
+      function iniciarFaseDoMapa(comTelaCheia = false) {
         if (comTelaCheia && !document.fullscreenElement) {
           alternarTelaCheia();
         }
-        faseAtual = faseSelecionadaInicio;
+        faseAtual = faseSelecionadaMapa;
         vidas = 3;
-        pontos = 0;
         energiaFogo = 100;
         tempoInicioPartida = Date.now();
         estadoJogo = "jogando";
 
-        telaInicio.classList.add("oculto");
+        overlayMapa.classList.add("oculto");
         telaFim.classList.add("oculto");
         feedbackBanner.classList.add("oculto");
 
@@ -1253,13 +1438,13 @@
         if (venceu) {
           pontos += vidas * 200;
           somVitoria();
-          tituloFim.textContent = "🏆 TESOURO DO DRAGÃO CONQUISTADO! 🤘";
+          tituloFim.textContent = "🏆 REINO CONQUISTADO AO SOM DE BLACK METAL! 🤘";
         } else {
-          tituloFim.textContent = "💀 FIM DA JORNADA!";
+          tituloFim.textContent = "💀 DERROTADO NA BATALHA!";
         }
 
         mensagemFim.textContent = texto;
-        resumoPontos.textContent = `Pontuação final: ${pontos} / ${PONTOS_MAXIMOS} pts`;
+        resumoPontos.textContent = `Pontuação acumulada: ${pontos} pts`;
         telaFim.classList.remove("oculto");
         atualizarPainel();
 
@@ -1270,7 +1455,7 @@
               score: Math.min(pontos, PONTOS_MAXIMOS),
               maxScore: PONTOS_MAXIMOS,
               timeMs: tempoTotalMs,
-              detail: { jogo: "metal-dragon-black-metal" }
+              detail: { jogo: "metal-dragon-world-map" }
             },
             "*"
           );
@@ -1279,7 +1464,7 @@
       }
 
       // ============================================================
-      // FÍSICA, CÂMERA E COLISÕES
+      // FÍSICA, PLATAFORMAS ESPECIAIS, CÂMERA E COLISÕES
       // ============================================================
       function colide(a, b) {
         return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -1297,27 +1482,64 @@
           if (b.x > LARGURA_TELA) b.x = 0;
         }
 
+        // Animação suave do dragão caminhando no Mapa Mundial
+        if (estadoJogo === "mapa") {
+          const destino = DADOS_FASES[faseSelecionadaMapa - 1];
+          iconeDragaoMapa.x += (destino.mapX - iconeDragaoMapa.x) * 0.14;
+          iconeDragaoMapa.y += (destino.mapY - iconeDragaoMapa.y) * 0.14;
+          return;
+        }
+
         if (estadoJogo !== "jogando") return;
 
         if (energiaFogo < 100) {
           energiaFogo = Math.min(100, energiaFogo + 0.28);
         }
 
+        // Vento forte intermitente na Fase 5 (Pico das Tempestades)
+        if (faseAtual === 5) {
+          ventoAtualX = Math.sin(frameContador * 0.025) * 2.1;
+        } else {
+          ventoAtualX = 0;
+        }
+
+        // Atualiza comportamento de cada tipo de plataforma
         for (const p of plataformas) {
           p.deltaX = 0;
           p.deltaY = 0;
-          if (p.movelX) {
+
+          if (p.tipo === "movelX") {
             const antX = p.x;
             p.x += p.dir * p.vel;
             if (p.x > p.baseX + p.movelX || p.x < p.baseX - p.movelX) p.dir *= -1;
             p.deltaX = p.x - antX;
-          }
-          if (p.movelY) {
+          } else if (p.tipo === "movelY") {
             const antY = p.y;
             p.y += p.dir * p.vel;
             if (p.y > p.baseY + p.movelY || p.y < p.baseY - p.movelY) p.dir *= -1;
             p.deltaY = p.y - antY;
+          } else if (p.tipo === "fragil") {
+            if (p.pisadaTempo > 0) {
+              p.pisadaTempo++;
+              if (p.pisadaTempo > 35) {
+                p.quedaVelocidade += 0.55;
+                p.y += p.quedaVelocidade;
+                p.deltaY = p.quedaVelocidade;
+              }
+            }
+          } else if (p.tipo === "afunda") {
+            if (p.pisadaTempo > 0) {
+              p.y += 1.65;
+              p.deltaY = 1.65;
+            }
+          } else if (p.tipo === "espinho") {
+            p.espinhoTimer = (p.espinhoTimer + 1) % 140;
           }
+        }
+
+        // Atualiza gêiseres da Fase 6
+        for (const g of geiseresLava) {
+          g.timer = (g.timer + 1) % 160;
         }
 
         if (dragao.invulneravel > 0) dragao.invulneravel--;
@@ -1340,14 +1562,15 @@
             dragao.rastrosDash.push({ x: dragao.x, y: dragao.y, dir: dragao.direcao, alpha: 0.75 });
           }
         } else {
-          if (teclas.esquerda) {
-            dragao.vx = -6.5;
-            dragao.direcao = -1;
-          } else if (teclas.direita) {
-            dragao.vx = 6.5;
-            dragao.direcao = 1;
+          const velAlvo = teclas.esquerda ? -6.5 : teclas.direita ? 6.5 : 0;
+          if (teclas.esquerda) dragao.direcao = -1;
+          if (teclas.direita) dragao.direcao = 1;
+
+          // Se estiver no gelo (Fase 3), desliza com inércia
+          if (dragao.noGelo && dragao.noChao) {
+            dragao.vx += (velAlvo - dragao.vx) * 0.08;
           } else {
-            dragao.vx = 0;
+            dragao.vx = velAlvo;
           }
 
           dragao.vy += GRAVIDADE;
@@ -1359,7 +1582,7 @@
           }
         }
 
-        dragao.x += dragao.vx;
+        dragao.x += dragao.vx + ventoAtualX;
         dragao.y += dragao.vy;
 
         if (dragao.x < 0) dragao.x = 0;
@@ -1370,8 +1593,10 @@
         cameraX = Math.max(0, Math.min(larguraFaseAtual - LARGURA_TELA, cameraX));
 
         dragao.noChao = false;
+        dragao.noGelo = false;
 
         for (const p of plataformas) {
+          if (p.y > ALTURA_TELA) continue;
           const pesAntes = dragao.y + dragao.altura - dragao.vy;
           if (
             dragao.x + dragao.largura - 18 > p.x &&
@@ -1379,21 +1604,53 @@
             pesAntes <= p.y + 18 &&
             dragao.y + dragao.altura >= p.y
           ) {
+            // Plataforma Mola lança o dragão para o alto
+            if (p.tipo === "mola") {
+              dragao.y = p.y - dragao.altura;
+              dragao.vy = FORCA_PULO * 1.48;
+              dragao.noChao = false;
+              dragao.pulosRestantes = 2;
+              somMola();
+              criarParticulas(dragao.x + 56, p.y, "#fde047", 24);
+              continue;
+            }
+
+            // Plataforma com Espinhos ativos causa dano
+            if (p.tipo === "espinho" && p.espinhoTimer >= 85 && dragao.invulneravel <= 0 && dragao.dashTempo <= 0) {
+              perderVida("⚠️ Espinhos metálicos ativados! Observe o brilho de alerta antes de pisar.");
+              return;
+            }
+
             dragao.y = p.y - dragao.altura;
             dragao.vy = 0;
             dragao.noChao = true;
             dragao.pulosRestantes = 2;
             dragao.planando = false;
             dragao.x += p.deltaX || 0;
+
+            if (p.tipo === "gelo") dragao.noGelo = true;
+            if ((p.tipo === "fragil" || p.tipo === "afunda") && p.pisadaTempo === 0) {
+              p.pisadaTempo = 1;
+            }
+          }
+        }
+
+        // Gêiseres de lava na Fase 6
+        const caixaDragao = { x: dragao.x + 16, y: dragao.y + 14, w: dragao.largura - 32, h: dragao.altura - 18 };
+        for (const g of geiseresLava) {
+          if (g.timer >= 95 && dragao.invulneravel <= 0 && dragao.dashTempo <= 0) {
+            const jato = { x: g.x, y: 180, w: g.w, h: ALTURA_TELA - 180 };
+            if (colide(caixaDragao, jato)) {
+              perderVida("🌋 Atingido por um gêiser de magma! Use o Dash (Shift) para atravessar.");
+              return;
+            }
           }
         }
 
         if (dragao.y > ALTURA_TELA - 40) {
-          perderVida("🌋 Caiu no abismo de lava! Use o Pulo Duplo e Planar.");
+          perderVida("🌋 Caiu no abismo! Use o Pulo Duplo e Planar.");
           return;
         }
-
-        const caixaDragao = { x: dragao.x + 16, y: dragao.y + 14, w: dragao.largura - 32, h: dragao.altura - 18 };
 
         for (const c of cristais) {
           if (!c.coletado && colide(caixaDragao, { x: c.x, y: c.y, w: 22, h: 32 })) {
@@ -1437,12 +1694,12 @@
           if (ini.piscarDano > 0) ini.piscarDano--;
 
           if (ini.tipo === "morcego") {
-            ini.x += ini.dir * 2.3;
+            ini.x += ini.dir * (2.2 + faseAtual * 0.25);
             ini.y = ini.baseY + Math.sin(frameContador * 0.08 + ini.x * 0.025) * 28;
             if (ini.x <= ini.minX) { ini.x = ini.minX; ini.dir = 1; }
             if (ini.x >= ini.maxX) { ini.x = ini.maxX; ini.dir = -1; }
           } else {
-            const vel = ini.tipo === "soldado" ? 2.2 : 1.2;
+            const vel = (ini.tipo === "soldado" ? 2.1 : 1.2) + faseAtual * 0.15;
             ini.x += ini.dir * vel;
             if (ini.x <= ini.minX) { ini.x = ini.minX; ini.dir = 1; }
             if (ini.x >= ini.maxX) { ini.x = ini.maxX; ini.dir = -1; }
@@ -1450,7 +1707,7 @@
             if (ini.tipo === "arqueiro" && Math.abs(ini.x - dragao.x) < 680) {
               ini.recargaTiro--;
               if (ini.recargaTiro <= 0) {
-                ini.recargaTiro = 105;
+                ini.recargaTiro = Math.max(55, 110 - faseAtual * 8);
                 const dirTiro = dragao.x < ini.x ? -1 : 1;
                 ini.dir = dirTiro;
                 projeteisInimigos.push({
@@ -1458,7 +1715,7 @@
                   y: ini.y + 30,
                   w: 22,
                   h: 8,
-                  vx: dirTiro * 6.4
+                  vx: dirTiro * (6.2 + faseAtual * 0.4)
                 });
               }
             }
@@ -1505,29 +1762,143 @@
 
         const caixaBau = { x: bauTesouro.x, y: bauTesouro.y, w: bauTesouro.largura, h: bauTesouro.altura };
         if (colide(caixaDragao, caixaBau)) {
-          pontos += 200;
+          pontos += 250;
+          fasesConcluidas.add(faseAtual);
           if (faseAtual < TOTAL_FASES) {
             somVitoria();
             faseAtual++;
-            mostrarFeedback(`🎸 ${obterNomeBioma(faseAtual - 1)} concluída! Entrando em: ${obterNomeBioma(faseAtual)}!`, "acerto");
+            faseSelecionadaMapa = faseAtual;
+            mostrarFeedback(`🎸 ${obterNomeBioma(faseAtual - 1)} concluída! Avançando para: ${obterNomeBioma(faseAtual)}!`, "acerto");
             carregarFase(faseAtual);
           } else {
             finalizarJogo(
               true,
-              "Você conquistou a Cidadela Rúnica, a Fortaleza Dracônica e o Monte Vulcânico ao som de Black Metal!"
+              "Você dominou todos os 6 biomas do Reino Dracônico ao som de Black Metal!"
             );
           }
         }
       }
 
       // ============================================================
-      // RENDERIZAÇÃO HD-2D (PIXEL ART + PROFUNDIDADE 2.5D + LUZES)
+      // RENDERIZAÇÃO DO MAPA MUNDIAL INTERATIVO (OVERWORLD)
       // ============================================================
       function px(x, y, w, h, cor) {
         ctx.fillStyle = cor;
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
 
+      function desenharMapaMundial() {
+        // Oceano noturno profundo
+        const gradMar = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+        gradMar.addColorStop(0, "#060414");
+        gradMar.addColorStop(0.5, "#110a2e");
+        gradMar.addColorStop(1, "#1e124a");
+        ctx.fillStyle = gradMar;
+        ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+        // Grade cartográfica sutil
+        ctx.strokeStyle = "rgba(139, 92, 246, 0.12)";
+        ctx.lineWidth = 2;
+        for (let gx = 0; gx < LARGURA_TELA; gx += 64) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ALTURA_TELA); ctx.stroke();
+        }
+        for (let gy = 0; gy < ALTURA_TELA; gy += 64) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(LARGURA_TELA, gy); ctx.stroke();
+        }
+
+        // Continente pixelado 2.5D com 6 regiões temáticas
+        // Sombra do continente
+        px(90, 128, 1100, 355, "#05020d");
+
+        // 1. Terras Rúnicas (Roxo)
+        px(95, 250, 185, 215, "#3b216b");
+        px(105, 260, 165, 195, "#5b21b6");
+
+        // 2. Floresta Sombria (Verde Esmeralda)
+        px(270, 165, 200, 220, "#065f46");
+        px(280, 175, 180, 200, "#059669");
+
+        // 3. Abismo Cristalino (Ciano/Gelo)
+        px(460, 270, 210, 205, "#155e75");
+        px(470, 280, 190, 185, "#0891b2");
+
+        // 4. Fortaleza Dracônica (Aço Escuro)
+        px(660, 145, 205, 215, "#1e293b");
+        px(670, 155, 185, 195, "#334155");
+
+        // 5. Pico das Tempestades (Azul Elétrico)
+        px(855, 235, 200, 215, "#1e3a8a");
+        px(865, 245, 180, 195, "#2563eb");
+
+        // 6. Monte Vulcânico (Magma Vermelho)
+        px(1035, 125, 165, 235, "#7f1d1d");
+        px(1045, 135, 145, 215, "#b91c1c");
+
+        // Trilha pontilhada conectando as 6 fases
+        ctx.save();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 6;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        DADOS_FASES.forEach((no, idx) => {
+          if (idx === 0) ctx.moveTo(no.mapX, no.mapY);
+          else ctx.lineTo(no.mapX, no.mapY);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Desenha cada nó de fase com emblema 2.5D
+        for (const no of DADOS_FASES) {
+          const selecionado = no.id === faseSelecionadaMapa;
+          const concluida = fasesConcluidas.has(no.id);
+          const pulso = selecionado ? Math.sin(frameContador * 0.14) * 5 : 0;
+
+          // Halo luminoso
+          const halo = ctx.createRadialGradient(no.mapX, no.mapY, 6, no.mapX, no.mapY, selecionado ? 58 + pulso : 36);
+          halo.addColorStop(0, selecionado ? "rgba(253, 224, 71, 0.85)" : "rgba(45, 212, 191, 0.45)");
+          halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(no.mapX, no.mapY, 64, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Base do nó
+          px(no.mapX - 24, no.mapY - 24, 48, 48, "#090412");
+          px(no.mapX - 20, no.mapY - 20, 40, 40, concluida ? "#10b981" : no.cor);
+          if (selecionado) {
+            px(no.mapX - 22, no.mapY - 22, 44, 4, "#fde047");
+            px(no.mapX - 22, no.mapY + 18, 44, 4, "#fde047");
+            px(no.mapX - 22, no.mapY - 22, 4, 44, "#fde047");
+            px(no.mapX + 18, no.mapY - 22, 4, 44, "#fde047");
+          }
+
+          // Número da fase
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 20px 'Courier New', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(concluida ? "★" : String(no.id), no.mapX, no.mapY + 7);
+
+          // Placa com o nome da fase
+          px(no.mapX - 78, no.mapY + 28, 156, 22, "rgba(9, 4, 18, 0.88)");
+          ctx.fillStyle = selecionado ? "#fde047" : "#f8fafc";
+          ctx.font = "bold 12px 'Courier New', monospace";
+          ctx.fillText(no.nome, no.mapX, no.mapY + 43);
+        }
+
+        // Ícone animado do Dragão sobre o nó selecionado no mapa
+        const dy = Math.sin(frameContador * 0.16) * 4;
+        const dx = Math.round(iconeDragaoMapa.x);
+        const dyy = Math.round(iconeDragaoMapa.y - 46 + dy);
+        px(dx - 18, dyy, 36, 26, "#10b981");
+        px(dx - 14, dyy + 2, 28, 12, "#34d399");
+        px(dx - 16, dyy - 8, 8, 8, "#fde047");
+        px(dx + 8, dyy - 8, 8, 8, "#fde047");
+        px(dx + 6, dyy + 6, 8, 8, "#f97316");
+      }
+
+      // ============================================================
+      // RENDERIZAÇÃO DOS 6 CENÁRIOS DISTINTOS E PLATAFORMAS ESPECIAIS
+      // ============================================================
       function desenharRaiosVolumetricos(corBase) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
@@ -1548,171 +1919,120 @@
         ctx.restore();
       }
 
-      function desenharBiomaCidadelaRunica() {
-        const gradCeu = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
-        gradCeu.addColorStop(0, "#0b0821");
-        gradCeu.addColorStop(0.55, "#21194d");
-        gradCeu.addColorStop(1, "#3b2c75");
-        ctx.fillStyle = gradCeu;
-        ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
-
-        const luaX = 990 - Math.round(cameraX * 0.03);
-        const haloLua = ctx.createRadialGradient(luaX, 110, 12, luaX, 110, 155);
-        haloLua.addColorStop(0, "rgba(196, 181, 253, 0.5)");
-        haloLua.addColorStop(1, "rgba(139, 92, 246, 0)");
-        ctx.fillStyle = haloLua;
-        ctx.fillRect(luaX - 155, 0, 310, 265);
-
-        px(luaX - 32, 78, 64, 64, "#ddd6fe");
-        px(luaX - 24, 70, 48, 80, "#ede9fe");
-        px(luaX - 40, 86, 80, 48, "#ede9fe");
-        px(luaX - 18, 86, 16, 16, "#c4b5fd");
-        px(luaX + 10, 110, 12, 12, "#c4b5fd");
-
-        desenharRaiosVolumetricos("rgba(167, 139, 250, 0.07)");
-
-        const offMont = Math.round(cameraX * 0.2) % 640;
-        for (let m = -640; m < LARGURA_TELA + 640; m += 640) {
-          const mx = m - offMont;
-          ctx.fillStyle = "#261e54";
-          ctx.beginPath();
-          ctx.moveTo(mx, 520);
-          ctx.lineTo(mx + 190, 210);
-          ctx.lineTo(mx + 380, 520);
-          ctx.fill();
-
-          ctx.fillStyle = "#161136";
-          ctx.beginPath();
-          ctx.moveTo(mx + 190, 210);
-          ctx.lineTo(mx + 250, 520);
-          ctx.lineTo(mx + 380, 520);
-          ctx.fill();
-        }
-
-        const offCastelo = Math.round(cameraX * 0.45) % 840;
-        for (let c = -840; c < LARGURA_TELA + 840; c += 840) {
-          const cx = c - offCastelo;
-          px(cx + 120, 176, 114, 344, "#16122e");
-          px(cx + 126, 184, 74, 336, "#2c2457");
-          px(cx + 200, 184, 34, 336, "#1b1638");
-
-          ctx.fillStyle = "#120e26";
-          ctx.beginPath();
-          ctx.moveTo(cx + 112, 176);
-          ctx.lineTo(cx + 177, 68);
-          ctx.lineTo(cx + 242, 176);
-          ctx.fill();
-
-          const brilhoJanela = ctx.createRadialGradient(cx + 174, 234, 4, cx + 174, 234, 65);
-          brilhoJanela.addColorStop(0, "rgba(249, 115, 22, 0.6)");
-          brilhoJanela.addColorStop(1, "rgba(249, 115, 22, 0)");
-          ctx.fillStyle = brilhoJanela;
-          ctx.fillRect(cx + 109, 169, 130, 130);
-
-          px(cx + 144, 216, 16, 36, "#f97316");
-          px(cx + 148, 222, 8, 24, "#fde047");
-          px(cx + 188, 216, 16, 36, "#f97316");
-          px(cx + 192, 222, 8, 24, "#fde047");
-
-          px(cx + 164, 284, 20, 4, "#ef4444");
-          px(cx + 172, 276, 4, 28, "#fb923c");
-          px(cx + 160, 296, 28, 4, "#ef4444");
-        }
-      }
-
-      function desenharBiomaFortalezaDraconica() {
-        const gradCeu = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
-        gradCeu.addColorStop(0, "#10131a");
-        gradCeu.addColorStop(0.5, "#232833");
-        gradCeu.addColorStop(1, "#3b4252");
-        ctx.fillStyle = gradCeu;
-        ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
-
-        desenharRaiosVolumetricos("rgba(148, 163, 184, 0.06)");
-
-        const offPico = Math.round(cameraX * 0.22) % 720;
-        for (let p = -720; p < LARGURA_TELA + 720; p += 720) {
-          const px0 = p - offPico;
-          ctx.fillStyle = "#1c2029";
-          ctx.beginPath();
-          ctx.moveTo(px0, 520);
-          ctx.lineTo(px0 + 160, 148);
-          ctx.lineTo(px0 + 340, 520);
-          ctx.moveTo(px0 + 300, 520);
-          ctx.lineTo(px0 + 520, 124);
-          ctx.lineTo(px0 + 720, 520);
-          ctx.fill();
-        }
-
-        const offFort = Math.round(cameraX * 0.45) % 960;
-        for (let f = -960; f < LARGURA_TELA + 960; f += 960) {
-          const fx = f - offFort;
-          px(fx + 100, 220, 320, 300, "#1b1f26");
-          px(fx + 108, 228, 264, 292, "#323846");
-          px(fx + 372, 228, 40, 292, "#222630");
-
-          const luzPortal = ctx.createRadialGradient(fx + 260, 420, 15, fx + 260, 420, 120);
-          luzPortal.addColorStop(0, "rgba(250, 204, 21, 0.75)");
-          luzPortal.addColorStop(0.6, "rgba(234, 88, 12, 0.35)");
-          luzPortal.addColorStop(1, "rgba(234, 88, 12, 0)");
-          ctx.fillStyle = luzPortal;
-          ctx.fillRect(fx + 140, 300, 240, 220);
-
-          px(fx + 216, 330, 88, 190, "#0f1115");
-          px(fx + 228, 344, 64, 176, "#ea580c");
-          px(fx + 240, 360, 40, 160, "#facc15");
-
-          px(fx + 204, 244, 112, 72, "#94a3b8");
-          px(fx + 212, 252, 96, 56, "#cbd5e1");
-          px(fx + 172, 220, 36, 24, "#64748b");
-          px(fx + 312, 220, 36, 24, "#64748b");
-          px(fx + 224, 272, 20, 16, "#0f1115");
-          px(fx + 228, 276, 12, 8, "#f97316");
-          px(fx + 276, 272, 20, 16, "#0f1115");
-          px(fx + 280, 276, 12, 8, "#f97316");
-          px(fx + 220, 316, 12, 20, "#e2e8f0");
-          px(fx + 254, 316, 12, 24, "#e2e8f0");
-          px(fx + 288, 316, 12, 20, "#e2e8f0");
-        }
-      }
-
-      function desenharBiomaMonteVulcanico() {
-        const gradCeu = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
-        gradCeu.addColorStop(0, "#140303");
-        gradCeu.addColorStop(0.5, "#3d0a07");
-        gradCeu.addColorStop(1, "#7c1d12");
-        ctx.fillStyle = gradCeu;
-        ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
-
-        const vx = 420 - Math.round(cameraX * 0.06);
-        const luzCratera = ctx.createRadialGradient(vx, 120, 15, vx, 120, 240);
-        luzCratera.addColorStop(0, "rgba(250, 204, 21, 0.75)");
-        luzCratera.addColorStop(0.5, "rgba(234, 88, 12, 0.35)");
-        luzCratera.addColorStop(1, "rgba(234, 88, 12, 0)");
-        ctx.fillStyle = luzCratera;
-        ctx.fillRect(vx - 240, 0, 480, 360);
-
-        ctx.fillStyle = "#180505";
-        ctx.beginPath();
-        ctx.moveTo(vx - 340, 530);
-        ctx.lineTo(vx - 52, 124);
-        ctx.lineTo(vx + 52, 124);
-        ctx.lineTo(vx + 340, 530);
-        ctx.fill();
-
-        px(vx - 48, 112, 96, 20, "#ea580c");
-        px(vx - 32, 104, 64, 16, "#facc15");
-        px(vx - 12, 132, 16, 70, "#f97316");
-        px(vx - 28, 202, 20, 80, "#ea580c");
-        px(vx - 48, 282, 24, 110, "#f97316");
-        px(vx + 8, 144, 12, 90, "#fb923c");
-        px(vx + 24, 234, 16, 100, "#ea580c");
-      }
-
       function desenharCenarioParallax() {
-        if (faseAtual <= 2) desenharBiomaCidadelaRunica();
-        else if (faseAtual <= 4) desenharBiomaFortalezaDraconica();
-        else desenharBiomaMonteVulcanico();
+        if (faseAtual === 1) {
+          // 1. Cidadela Rúnica (Roxo & Lua Cheia)
+          const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+          grad.addColorStop(0, "#0b0821");
+          grad.addColorStop(0.55, "#21194d");
+          grad.addColorStop(1, "#3b2c75");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+          const luaX = 990 - Math.round(cameraX * 0.03);
+          px(luaX - 32, 78, 64, 64, "#ddd6fe");
+          px(luaX - 24, 70, 48, 80, "#ede9fe");
+          desenharRaiosVolumetricos("rgba(167, 139, 250, 0.08)");
+
+          const offCastelo = Math.round(cameraX * 0.4) % 840;
+          for (let c = -840; c < LARGURA_TELA + 840; c += 840) {
+            const cx = c - offCastelo;
+            px(cx + 120, 176, 114, 344, "#16122e");
+            px(cx + 126, 184, 74, 336, "#2c2457");
+            px(cx + 144, 216, 16, 36, "#f97316");
+            px(cx + 188, 216, 16, 36, "#f97316");
+          }
+        } else if (faseAtual === 2) {
+          // 2. Floresta Sombria (Esmeralda & Esporos Bioluminescentes)
+          const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+          grad.addColorStop(0, "#031711");
+          grad.addColorStop(0.55, "#063b2c");
+          grad.addColorStop(1, "#0d5c45");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+          desenharRaiosVolumetricos("rgba(52, 211, 153, 0.09)");
+
+          const offArvore = Math.round(cameraX * 0.35) % 520;
+          for (let a = -520; a < LARGURA_TELA + 520; a += 520) {
+            const ax = a - offArvore;
+            px(ax + 80, 110, 48, 410, "#04241b");
+            px(ax + 30, 80, 148, 90, "#064e3b");
+            px(ax + 50, 50, 108, 50, "#047857");
+            px(ax + 96, 260, 14, 24, "#fde047");
+          }
+        } else if (faseAtual === 3) {
+          // 3. Abismo Cristalino (Gelo & Estalactites Ciano)
+          const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+          grad.addColorStop(0, "#041624");
+          grad.addColorStop(0.55, "#0c3854");
+          grad.addColorStop(1, "#155e75");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+          desenharRaiosVolumetricos("rgba(34, 211, 238, 0.09)");
+
+          const offCristal = Math.round(cameraX * 0.3) % 480;
+          for (let k = -480; k < LARGURA_TELA + 480; k += 480) {
+            const kx = k - offCristal;
+            ctx.fillStyle = "#164e63";
+            ctx.beginPath();
+            ctx.moveTo(kx + 40, 0); ctx.lineTo(kx + 90, 170); ctx.lineTo(kx + 140, 0);
+            ctx.moveTo(kx + 240, 520); ctx.lineTo(kx + 300, 290); ctx.lineTo(kx + 360, 520);
+            ctx.fill();
+          }
+        } else if (faseAtual === 4) {
+          // 4. Fortaleza Dracônica (Aço Negro & Fornalhas)
+          const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+          grad.addColorStop(0, "#10131a");
+          grad.addColorStop(0.5, "#232833");
+          grad.addColorStop(1, "#3b4252");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+          const offFort = Math.round(cameraX * 0.45) % 960;
+          for (let f = -960; f < LARGURA_TELA + 960; f += 960) {
+            const fx = f - offFort;
+            px(fx + 100, 220, 320, 300, "#1b1f26");
+            px(fx + 108, 228, 264, 292, "#323846");
+            px(fx + 216, 330, 88, 190, "#0f1115");
+            px(fx + 228, 344, 64, 176, "#ea580c");
+          }
+        } else if (faseAtual === 5) {
+          // 5. Pico das Tempestades (Céu Elétrico & Relâmpagos)
+          const relampago = frameContador % 160 < 5;
+          const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+          grad.addColorStop(0, relampago ? "#60a5fa" : "#071029");
+          grad.addColorStop(0.5, "#172554");
+          grad.addColorStop(1, "#1e3a8a");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+          // Linhas de vento visualizando a força do ar
+          ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
+          for (let w = 0; w < 14; w++) {
+            const wx = ((w * 190 + frameContador * ventoAtualX * 4) % LARGURA_TELA + LARGURA_TELA) % LARGURA_TELA;
+            const wy = 60 + w * 34;
+            px(wx, wy, 64, 3, "rgba(186, 230, 253, 0.3)");
+          }
+        } else {
+          // 6. Monte Vulcânico (Magma & Vulcão em Erupção)
+          const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
+          grad.addColorStop(0, "#140303");
+          grad.addColorStop(0.5, "#3d0a07");
+          grad.addColorStop(1, "#7c1d12");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
+
+          const vx = 420 - Math.round(cameraX * 0.06);
+          ctx.fillStyle = "#180505";
+          ctx.beginPath();
+          ctx.moveTo(vx - 340, 530); ctx.lineTo(vx - 52, 124);
+          ctx.lineTo(vx + 52, 124); ctx.lineTo(vx + 340, 530);
+          ctx.fill();
+          px(vx - 48, 112, 96, 20, "#ea580c");
+          px(vx - 12, 132, 16, 120, "#f97316");
+        }
 
         for (const b of brasasAmbiente) {
           ctx.fillStyle = faseAtual >= 5
@@ -1723,63 +2043,80 @@
       }
 
       function desenharPlataformas() {
-        let corProfundidade = "#4ade80";
-        let corTopo1 = "#2dd4bf";
-        let corTopo2 = "#0d9488";
-        let corBase1 = "#3b215c";
-        let corBase2 = "#160a24";
-        let corTijolo = "#4c2a75";
-
-        if (faseAtual >= 3 && faseAtual <= 4) {
-          corProfundidade = "#f1f5f9";
-          corTopo1 = "#cbd5e1";
-          corTopo2 = "#64748b";
-          corBase1 = "#333947";
-          corBase2 = "#151820";
-          corTijolo = "#475063";
-        } else if (faseAtual >= 5) {
-          corProfundidade = "#fde047";
-          corTopo1 = "#fb923c";
-          corTopo2 = "#dc2626";
-          corBase1 = "#3b0f0f";
-          corBase2 = "#140404";
-          corTijolo = "#4d1515";
-        }
-
         for (const p of plataformas) {
+          if (p.y > ALTURA_TELA) continue;
           if (p.x + p.w < cameraX - 48 || p.x > cameraX + LARGURA_TELA + 48) continue;
 
-          px(p.x - 2, p.y - 12, p.w + 4, p.h + 14, "#07030c");
+          const shakeX = p.tipo === "fragil" && p.pisadaTempo > 0 && p.pisadaTempo <= 35
+            ? (Math.random() - 0.5) * 6
+            : 0;
+          const pxDraw = p.x + shakeX;
 
-          ctx.fillStyle = corProfundidade;
+          // Paleta dinâmica por tipo de plataforma e bioma
+          let corProf = "#4ade80", corTopo = "#2dd4bf", corBase = "#2e1a47";
+          if (p.tipo === "mola") {
+            corProf = "#fef08a"; corTopo = "#facc15"; corBase = "#be185d";
+          } else if (p.tipo === "gelo") {
+            corProf = "#ffffff"; corTopo = "#67e8f9"; corBase = "#0e7490";
+          } else if (p.tipo === "fragil") {
+            corProf = "#e0f2fe"; corTopo = "#38bdf8"; corBase = "#1e3a8a";
+          } else if (p.tipo === "espinho") {
+            corProf = "#fca5a5"; corTopo = "#ef4444"; corBase = "#334155";
+          } else if (p.tipo === "afunda" || faseAtual === 6) {
+            corProf = "#fde047"; corTopo = "#f97316"; corBase = "#450a0a";
+          } else if (faseAtual === 4) {
+            corProf = "#f1f5f9"; corTopo = "#94a3b8"; corBase = "#1e293b";
+          } else if (faseAtual === 5) {
+            corProf = "#bfdbfe"; corTopo = "#3b82f6"; corBase = "#172554";
+          }
+
+          px(pxDraw - 2, p.y - 10, p.w + 4, p.h + 12, "#07030c");
+
+          // Face superior 2.5D
+          ctx.fillStyle = corProf;
           ctx.beginPath();
-          ctx.moveTo(p.x + 10, p.y - 10);
-          ctx.lineTo(p.x + p.w - 10, p.y - 10);
-          ctx.lineTo(p.x + p.w, p.y);
-          ctx.lineTo(p.x, p.y);
+          ctx.moveTo(pxDraw + 8, p.y - 9);
+          ctx.lineTo(pxDraw + p.w - 8, p.y - 9);
+          ctx.lineTo(pxDraw + p.w, p.y);
+          ctx.lineTo(pxDraw, p.y);
           ctx.closePath();
           ctx.fill();
 
-          const gradBloco = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
-          gradBloco.addColorStop(0, corBase1);
-          gradBloco.addColorStop(1, corBase2);
-          ctx.fillStyle = gradBloco;
-          ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h));
+          px(pxDraw, p.y, p.w, p.h, corBase);
+          px(pxDraw, p.y, p.w, 8, corTopo);
 
-          px(p.x, p.y, p.w, 8, corTopo1);
-          px(p.x, p.y + 8, p.w, 6, corTopo2);
-
-          for (let tx = p.x + 12; tx < p.x + p.w - 28; tx += 42) {
-            px(tx, p.y + 22, 30, 12, corTijolo);
-            px(tx, p.y + 22, 30, 2, corTopo1);
-            if (p.h > 52) {
-              px(tx + 14, p.y + 42, 30, 12, "#11071c");
-              px(tx + 14, p.y + 42, 30, 2, corTopo2);
+          // Ícone / detalhe visual específico do tipo de plataforma
+          if (p.tipo === "mola") {
+            px(pxDraw + p.w / 2 - 22, p.y - 14, 44, 10, "#facc15");
+            px(pxDraw + p.w / 2 - 14, p.y - 18, 28, 4, "#ffffff");
+          } else if (p.tipo === "espinho") {
+            const ativo = p.espinhoTimer >= 85;
+            const aviso = p.espinhoTimer >= 60 && p.espinhoTimer < 85;
+            for (let sx = pxDraw + 14; sx < pxDraw + p.w - 20; sx += 26) {
+              if (ativo) {
+                px(sx, p.y - 18, 12, 18, "#ef4444");
+                px(sx + 4, p.y - 22, 4, 6, "#ffffff");
+              } else if (aviso) {
+                px(sx, p.y - 6, 12, 6, "#facc15");
+              }
             }
+          }
+        }
+
+        // Gêiseres de lava (Fase 6)
+        for (const g of geiseresLava) {
+          if (g.timer >= 65 && g.timer < 95) {
+            px(g.x, ALTURA_TELA - 54, g.w, 16, "#fde047");
+          } else if (g.timer >= 95) {
+            px(g.x, 180, g.w, ALTURA_TELA - 180, "#ea580c");
+            px(g.x + 8, 180, g.w - 16, ALTURA_TELA - 180, "#fde047");
           }
         }
       }
 
+      // ============================================================
+      // DRAGÃO GIGANTE PIXELADO HD-2D & INIMIGOS
+      // ============================================================
       function desenharSpriteDragao(x, y, dir, alpha = 1, ehSombraDash = false) {
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -1795,7 +2132,6 @@
 
         if (dragao.noChao) {
           px(-48, 100, 96, 8, "rgba(0, 0, 0, 0.55)");
-          px(-38, 102, 76, 4, "rgba(0, 0, 0, 0.7)");
         }
 
         const resp = Math.floor(frameContador / 10) % 2;
@@ -1808,16 +2144,9 @@
           px(-44, 14 + baterAsa, 28, 8, "#0d9488");
           px(-68, 4 + baterAsa, 34, 12, "#2dd4bf");
           px(-84, -4 + baterAsa, 24, 10, "#99f6e4");
-          px(-58, 16 + baterAsa, 26, 14, "rgba(45, 212, 191, 0.6)");
         }
 
         if (dragao.caudaTempo > 0) {
-          const haloCauda = ctx.createRadialGradient(16, 52, 8, 16, 52, 82);
-          haloCauda.addColorStop(0, "rgba(244, 114, 182, 0.8)");
-          haloCauda.addColorStop(1, "rgba(244, 114, 182, 0)");
-          ctx.fillStyle = haloCauda;
-          ctx.fillRect(-66, -30, 164, 164);
-
           px(18, 30, 62, 18, "#db2777");
           px(24, 34, 52, 10, "#f472b6");
           px(34, 36, 38, 4, "#fbcfe8");
@@ -1833,15 +2162,9 @@
 
         px(-50, cy1, 18, 18, "#10b981");
         px(-48, cy1 + 2, 14, 10, "#34d399");
-        px(-46, cy1 + 12, 12, 5, "#6b21a8");
-
         px(-68, cy2, 18, 14, "#34d399");
-        px(-66, cy2 + 2, 12, 6, "#bef264");
-        px(-66, cy2 + 9, 12, 4, "#ea580c");
-
         px(-84, cy3, 16, 10, "#7c3aed");
         px(-82, cy3 + 2, 10, 4, "#f97316");
-        px(-80, cy3 + 3, 6, 2, "#fde047");
 
         px(-36, 30 + resp, 54, 48, "#120824");
         px(-34, 32 + resp, 50, 44, "#059669");
@@ -1852,22 +2175,16 @@
         px(-18, 37 + resp, 6, 6, "#a7f3d0");
         px(-8, 35 + resp, 6, 6, "#bef264");
         px(2, 37 + resp, 6, 6, "#2dd4bf");
-        px(-24, 45 + resp, 6, 6, "#2dd4bf");
-        px(-14, 47 + resp, 6, 6, "#bef264");
-        px(-4, 45 + resp, 6, 6, "#a7f3d0");
 
         px(-28, 56 + resp, 40, 18, "#4c1d95");
         px(-26, 58 + resp, 8, 14, "#c2410c");
         px(-16, 58 + resp, 8, 14, "#ea580c");
         px(-6, 58 + resp, 8, 14, "#c2410c");
         px(4, 58 + resp, 6, 14, "#ea580c");
-        px(-24, 60 + resp, 34, 3, "#fdba74");
 
         const corEspinho = dragao.planando ? "#2dd4bf" : "#8b5cf6";
         px(-32, 24 + resp, 8, 8, "#5b21b6");
-        px(-30, 24 + resp, 4, 4, "#c4b5fd");
         px(-20, 20 + resp, 10, 12, corEspinho);
-        px(-18, 21 + resp, 4, 5, "#f472b6");
         px(-8, 24 + resp, 8, 8, "#5b21b6");
 
         const pEsqY = caminhada === 1 ? -6 : caminhada === 3 ? 3 : 0;
@@ -1877,30 +2194,22 @@
 
         px(-24 + pEsqX, 76 + pEsqY, 14, 18, "#047857");
         px(-28 + pEsqX, 92 + pEsqY, 20, 8, "#facc15");
-        px(-28 + pEsqX, 92 + pEsqY, 6, 4, "#fef08a");
-
         px(4 + pDirX, 76 + pDirY, 14, 18, "#10b981");
-        px(6 + pDirX, 76 + pDirY, 10, 12, "#34d399");
         px(0 + pDirX, 92 + pDirY, 22, 8, "#fde047");
-        px(16 + pDirX, 94 + pDirY, 6, 6, "#ffffff");
 
         const hy = resp;
         px(-8, 0 + hy, 50, 38, "#120824");
         px(36, 12 + hy, 22, 24, "#120824");
 
         px(-14, -12 + hy, 10, 14, "#581c87");
-        px(-22, -22 + hy, 14, 10, "#7e22ce");
-        px(-20, -22 + hy, 8, 4, "#fde047");
-
+        px(-22, -22 + hy, 14, 10, "#fde047");
         px(4, -14 + hy, 10, 16, "#581c87");
         px(10, -24 + hy, 12, 10, "#ea580c");
-        px(12, -24 + hy, 8, 4, "#fef08a");
 
         px(-6, 2 + hy, 46, 28, "#059669");
         px(-4, 2 + hy, 42, 20, "#10b981");
         px(0, 2 + hy, 34, 10, "#34d399");
         px(36, 14 + hy, 20, 14, "#6ee7b7");
-        px(48, 14 + hy, 4, 4, "#064e3b");
 
         const abrirBoca = bocaAberta ? 7 : 0;
         if (bocaAberta) {
@@ -1913,7 +2222,6 @@
 
         px(16, 8 + hy, 14, 14, "#1e1b4b");
         px(18, 8 + hy, 12, 12, "#ea580c");
-        px(20, 10 + hy, 8, 8, "#f97316");
         px(24, 10 + hy, 4, 4, "#ffffff");
 
         px(44, 22 + hy, 10, 4, "#fde047");
@@ -1923,7 +2231,6 @@
         px(-2, gy - 2, 34, 18, "#120824");
         px(0, gy, 30, 14, "#be185d");
         px(2, gy + 2, 24, 6, "#ec4899");
-        px(6, gy + 4, 12, 3, "#f9a8d4");
         px(30, gy + 3, 24, 6, "#fde047");
         px(52, gy + 1, 8, 10, "#db2777");
 
@@ -1958,8 +2265,6 @@
             continue;
           }
 
-          px(x + 6, y + 67, 42, 6, "rgba(0, 0, 0, 0.5)");
-
           if (ini.maxVida > 1) {
             px(x + 4, y - 16, 46, 10, "#09040f");
             px(x + 6, y - 14, Math.round((ini.vida / ini.maxVida) * 42), 6, "#ef4444");
@@ -1981,7 +2286,6 @@
               const sx = x + (ini.dir === -1 ? 0 : 40);
               px(sx, y + 16, 14, 40, "#1e1b4b");
               px(sx + 2, y + 18, 10, 36, "#2dd4bf");
-              px(sx + 4, y + 20, 4, 32, "#ccfbf1");
             }
           } else if (ini.tipo === "arqueiro") {
             px(x + 14, y, 26, 8, "#15803d");
@@ -2002,29 +2306,10 @@
           if (c.coletado) continue;
           if (c.x < cameraX - 48 || c.x > cameraX + LARGURA_TELA + 48) continue;
 
-          const halo = ctx.createRadialGradient(c.x + 11, c.y + 16 + flutuar, 2, c.x + 11, c.y + 16 + flutuar, 32);
-          halo.addColorStop(0, "rgba(45, 212, 191, 0.55)");
-          halo.addColorStop(1, "rgba(45, 212, 191, 0)");
-          ctx.fillStyle = halo;
-          ctx.fillRect(c.x - 21, c.y - 16 + flutuar, 64, 64);
-
           px(c.x + 7, c.y + flutuar, 8, 32, "#0d9488");
           px(c.x, c.y + 7 + flutuar, 22, 18, "#2dd4bf");
           px(c.x + 7, c.y + 9 + flutuar, 8, 8, "#ffffff");
         }
-
-        const haloBau = ctx.createRadialGradient(
-          bauTesouro.x + 34,
-          bauTesouro.y + 32,
-          6,
-          bauTesouro.x + 34,
-          bauTesouro.y + 32,
-          75
-        );
-        haloBau.addColorStop(0, "rgba(250, 204, 21, 0.5)");
-        haloBau.addColorStop(1, "rgba(250, 204, 21, 0)");
-        ctx.fillStyle = haloBau;
-        ctx.fillRect(bauTesouro.x - 41, bauTesouro.y - 43, 150, 150);
 
         px(bauTesouro.x - 2, bauTesouro.y - 2, 72, 68, "#09040f");
         px(bauTesouro.x, bauTesouro.y + 18, 68, 46, "#7c2d12");
@@ -2033,14 +2318,6 @@
         px(bauTesouro.x + 28, bauTesouro.y + 14, 12, 18, "#fef08a");
 
         for (const f of projeteisDragao) {
-          const cx = f.x + f.w / 2;
-          const cy = f.y + f.h / 2;
-          const haloFogo = ctx.createRadialGradient(cx, cy, 4, cx, cy, f.w * 1.15);
-          haloFogo.addColorStop(0, f.critico ? "rgba(45, 212, 191, 0.85)" : "rgba(249, 115, 22, 0.85)");
-          haloFogo.addColorStop(1, "rgba(249, 115, 22, 0)");
-          ctx.fillStyle = haloFogo;
-          ctx.fillRect(cx - f.w * 1.15, cy - f.w * 1.15, f.w * 2.3, f.w * 2.3);
-
           px(f.x, f.y, f.w, f.h, f.critico ? "#2dd4bf" : "#f97316");
           px(f.x + 6, f.y + 4, f.w - 12, f.h - 8, "#ffffff");
         }
@@ -2059,7 +2336,6 @@
 
       function desenharLavaFrente() {
         const onda = Math.floor(frameContador / 9) % 2;
-
         const brilhoLava = ctx.createLinearGradient(0, ALTURA_TELA - 76, 0, ALTURA_TELA);
         brilhoLava.addColorStop(0, "rgba(234, 88, 12, 0)");
         brilhoLava.addColorStop(0.5, "rgba(234, 88, 12, 0.28)");
@@ -2076,6 +2352,12 @@
 
       function desenhar() {
         ctx.save();
+
+        if (estadoJogo === "mapa") {
+          desenharMapaMundial();
+          ctx.restore();
+          return;
+        }
 
         if (tremorTela > 0) {
           ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
@@ -2106,6 +2388,24 @@
       // CONTROLES DE TECLADO, TOQUE E PORTAL
       // ============================================================
       window.addEventListener("keydown", (e) => {
+        if (estadoJogo === "mapa") {
+          if (["ArrowLeft", "KeyA"].includes(e.code)) {
+            e.preventDefault();
+            faseSelecionadaMapa = Math.max(1, faseSelecionadaMapa - 1);
+            atualizarInfoMapaUI();
+          }
+          if (["ArrowRight", "KeyD"].includes(e.code)) {
+            e.preventDefault();
+            faseSelecionadaMapa = Math.min(TOTAL_FASES, faseSelecionadaMapa + 1);
+            atualizarInfoMapaUI();
+          }
+          if (["Enter", "Space"].includes(e.code)) {
+            e.preventDefault();
+            iniciarFaseDoMapa(false);
+          }
+          return;
+        }
+
         if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); teclas.esquerda = true; }
         if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); teclas.direita = true; }
         if (["ArrowUp", "Space", "KeyW"].includes(e.code)) {
@@ -2143,9 +2443,12 @@
       btnDash.addEventListener("click", acionarDash);
       btnCauda.addEventListener("click", acionarGolpeCauda);
       btnAtacar.addEventListener("click", acionarSoproFogo);
-      botaoComecar.addEventListener("click", () => iniciarJogo(false));
-      botaoComecarFull.addEventListener("click", () => iniciarJogo(true));
-      botaoReiniciar.addEventListener("click", () => iniciarJogo(false));
+
+      botaoAbrirMapa.addEventListener("click", abrirMapaFases);
+      botaoFimMapa.addEventListener("click", abrirMapaFases);
+      botaoComecar.addEventListener("click", () => iniciarFaseDoMapa(false));
+      botaoComecarFull.addEventListener("click", () => iniciarFaseDoMapa(true));
+      botaoReiniciar.addEventListener("click", () => iniciarFaseDoMapa(false));
       botaoFullscreen.addEventListener("click", alternarTelaCheia);
       botaoMusica.addEventListener("click", alternarMusicaBlackMetal);
 
@@ -2173,7 +2476,7 @@
       });
 
       iniciarBrasasAmbiente();
-      carregarFase(1);
+      atualizarInfoMapaUI();
       desenhar();
       try { window.parent.postMessage({ type: "vrgame:ready" }, "*"); } catch (e) {}
       notificarAlturaPortal();
