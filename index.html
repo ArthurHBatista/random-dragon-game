@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalDragon HD-2D - Pixel Art 2.5D Action Platformer</title>
+  <title>MetalDragon HD-2D - Black Metal Edition</title>
   <style>
     :root {
       --bg-pagina: #05020a;
@@ -58,7 +58,6 @@
       gap: 8px;
     }
 
-    /* Ajustes quando estiver em Tela Cheia no PC */
     .container-jogo:fullscreen,
     .container-jogo:-webkit-full-screen {
       max-width: 100vw;
@@ -100,36 +99,57 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 90px;
+      min-width: 85px;
     }
 
     .rotulo {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: bold;
       color: var(--texto-secundario);
       letter-spacing: 1px;
     }
 
     .valor {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: bold;
       color: var(--destaque-ciano);
     }
 
     .acoes-topo {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seletor-fase-topo {
+      min-height: 40px;
+      padding: 6px 10px;
+      background: #1a0f33;
+      color: #f8fafc;
+      border: 2px solid var(--borda-metal);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    body.tema-claro .seletor-fase-topo {
+      background: #f1f5f9;
+      color: #0f172a;
     }
 
     .botao-pequeno {
       min-height: 40px;
       min-width: 44px;
-      padding: 6px 14px;
+      padding: 6px 12px;
       background: rgba(139, 92, 246, 0.16);
       color: var(--texto-principal);
       border: 2px solid var(--borda-metal);
       border-radius: 8px;
       font-family: inherit;
+      font-size: 0.85rem;
       font-weight: bold;
       cursor: pointer;
     }
@@ -165,7 +185,7 @@
       padding: 8px 18px;
       border-radius: 8px;
       font-weight: bold;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       text-align: center;
       z-index: 5;
       border: 2px solid #ffffff;
@@ -186,44 +206,95 @@
     .sobreposicao {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(22, 11, 44, 0.9), rgba(5, 2, 12, 0.97));
+      background: radial-gradient(circle at center, rgba(22, 11, 44, 0.92), rgba(5, 2, 12, 0.98));
       color: #f8fafc;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 20px;
-      gap: 12px;
+      padding: 16px;
+      gap: 10px;
       z-index: 10;
     }
 
     .sobreposicao h1,
     .sobreposicao h2 {
-      font-size: 2rem;
+      font-size: 1.9rem;
       color: #2dd4bf;
       text-shadow: 0 0 14px rgba(45, 212, 191, 0.5), 3px 3px 0 #7c3aed;
     }
 
     .subtitulo {
       max-width: 720px;
-      font-size: 0.95rem;
-      line-height: 1.45;
+      font-size: 0.9rem;
+      line-height: 1.4;
       color: #e2e8f0;
+    }
+
+    .painel-seletor-inicio {
+      background: rgba(18, 9, 36, 0.9);
+      border: 2px solid #7c3aed;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .titulo-seletor {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #f97316;
+      letter-spacing: 1px;
+    }
+
+    .grade-fases {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn-fase-card {
+      padding: 8px 6px;
+      background: #1e1136;
+      color: #e2e8f0;
+      border: 2px solid #4c1d95;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-fase-card:hover {
+      border-color: #2dd4bf;
+    }
+
+    .btn-fase-card.ativo {
+      background: linear-gradient(135deg, #5b21b6, #9d174d);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
     }
 
     .regras-rapidas {
       list-style: none;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       color: #f1f5f9;
       background: rgba(30, 16, 58, 0.8);
-      padding: 12px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid #8b5cf6;
       text-align: left;
+      width: 100%;
+      max-width: 720px;
     }
 
     .destaque-pontos {
@@ -240,9 +311,9 @@
     }
 
     .botao-principal {
-      min-height: 48px;
-      padding: 12px 28px;
-      font-size: 1.02rem;
+      min-height: 46px;
+      padding: 10px 26px;
+      font-size: 1rem;
       font-family: inherit;
       font-weight: bold;
       color: #ffffff;
@@ -254,9 +325,9 @@
     }
 
     .botao-secundario {
-      min-height: 48px;
-      padding: 12px 22px;
-      font-size: 0.98rem;
+      min-height: 46px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
       font-family: inherit;
       font-weight: bold;
       color: #2dd4bf;
@@ -309,6 +380,9 @@
       .controles-touch {
         grid-template-columns: 1fr 1fr 1fr;
       }
+      .grade-fases {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -339,6 +413,17 @@
         <span id="pontos-texto" class="valor">0</span>
       </div>
       <div class="acoes-topo">
+        <select id="seletor-fase-topo" class="seletor-fase-topo" aria-label="Selecionar fase">
+          <option value="1">Fase 1 • Cidadela Rúnica I</option>
+          <option value="2">Fase 2 • Cidadela Rúnica II</option>
+          <option value="3">Fase 3 • Fortaleza Dracônica I</option>
+          <option value="4">Fase 4 • Fortaleza Dracônica II</option>
+          <option value="5">Fase 5 • Monte Vulcânico I</option>
+          <option value="6">Fase 6 • Monte Vulcânico II</option>
+        </select>
+        <button id="botao-musica" class="botao-pequeno" type="button" aria-label="Ligar ou desligar música Black Metal">
+          🤘 Black Metal: ON
+        </button>
         <button id="botao-fullscreen" class="botao-pequeno" type="button" aria-label="Ativar tela cheia">
           🖥️ Tela Cheia
         </button>
@@ -356,19 +441,32 @@
       <div id="tela-inicio" class="sobreposicao">
         <h1>🐉 METAL DRAGON HD-2D 🎸</h1>
         <p class="subtitulo">
-          Visual Pixel Art HD-2D com profundidade 2.5D, iluminação volumétrica, dragão gigante animado e 6 fases pela Cidadela Rúnica, Fortaleza Dracônica e Monte Vulcânico!
+          Trilha Black Metal procedural ao vivo, visual Pixel Art HD-2D quase 3D e dragão gigante animado!
         </p>
+
+        <div class="painel-seletor-inicio">
+          <span class="titulo-seletor">⚔️ SELECIONE A FASE INICIAL:</span>
+          <div id="grade-fases-inicio" class="grade-fases">
+            <button type="button" class="btn-fase-card ativo" data-fase="1">1 • Cidadela Rúnica I</button>
+            <button type="button" class="btn-fase-card" data-fase="2">2 • Cidadela Rúnica II</button>
+            <button type="button" class="btn-fase-card" data-fase="3">3 • Fortaleza Dracônica I</button>
+            <button type="button" class="btn-fase-card" data-fase="4">4 • Fortaleza Dracônica II</button>
+            <button type="button" class="btn-fase-card" data-fase="5">5 • Monte Vulcânico I</button>
+            <button type="button" class="btn-fase-card" data-fase="6">6 • Monte Vulcânico II</button>
+          </div>
+        </div>
+
         <ul class="regras-rapidas">
-          <li>⬅️➡️ <strong>MOVER:</strong> Setas Esquerda/Direita ou teclas A / D</li>
+          <li>⬅️➡️ <strong>MOVER:</strong> Setas Esquerda/Direita ou A / D</li>
           <li>⬆️ <strong>PULO DUPLO & ASAS PLANADORAS:</strong> W, Espaço ou Seta Cima (aperte 2x e segure no ar!)</li>
           <li>🔥 <strong>SOPRO DE FOGO:</strong> F, J ou Enter (100% dispara Super Chama de Plasma)</li>
           <li>🌀 <strong>GOLPE DE CAUDA:</strong> G ou X (quebra escudos e rebate flechas)</li>
           <li>⚡ <strong>DASH INVULNERÁVEL:</strong> Shift ou K (atravessa inimigos com rastro holográfico)</li>
-          <li>🖥️ <strong>TELA CHEIA NO PC:</strong> Clique em "Tela Cheia" ou aperte <strong>F11</strong></li>
         </ul>
+
         <div class="botoes-inicio">
           <button id="botao-comecar" class="botao-principal" type="button">
-            🤘 INICIAR AVENTURA
+            🤘 INICIAR NA FASE SELECIONADA
           </button>
           <button id="botao-comecar-full" class="botao-secundario" type="button">
             🖥️ JOGAR EM TELA CHEIA
@@ -404,7 +502,6 @@
       const canvas = document.getElementById("tela-jogo");
       const ctx = canvas.getContext("2d");
 
-      // Mantém cada pixel 100% nítido sem borrão (estilo HD-2D moderno)
       ctx.imageSmoothingEnabled = false;
 
       const LARGURA_TELA = 1280;
@@ -421,6 +518,9 @@
       const mensagemFim = document.getElementById("mensagem-fim");
       const resumoPontos = document.getElementById("resumo-pontos");
 
+      const seletorFaseTopo = document.getElementById("seletor-fase-topo");
+      const botoesFaseInicio = document.querySelectorAll(".btn-fase-card");
+      const botaoMusica = document.getElementById("botao-musica");
       const botaoComecar = document.getElementById("botao-comecar");
       const botaoComecarFull = document.getElementById("botao-comecar-full");
       const botaoReiniciar = document.getElementById("botao-reiniciar");
@@ -442,6 +542,7 @@
       const FORCA_PULO = -16.2;
 
       let estadoJogo = "inicio";
+      let faseSelecionadaInicio = 1;
       let faseAtual = 1;
       let vidas = 3;
       let pontos = 0;
@@ -460,7 +561,6 @@
         pulandoSegurado: false
       };
 
-      // Dragão maior e com estados completos de animação
       const dragao = {
         x: 64,
         y: CHAO_Y - 104,
@@ -492,14 +592,187 @@
       let bauTesouro = { x: 4000, y: CHAO_Y - 64, largura: 68, altura: 64 };
 
       // ============================================================
-      // ÁUDIO CHIPTUNE SINTETIZADO
+      // MOTOR DE ÁUDIO & TRILHA BLACK METAL PROCEDURAL (WEB AUDIO API)
       // ============================================================
       let audioCtx = null;
+      let musicaAtiva = true;
+      let timerBlackMetal = null;
+      let passoBlackMetal = 0;
+      let curvaDistorcaoCache = null;
+
+      function garantirAudioCtx() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function obterCurvaDistorcao(intensidade = 420) {
+        if (curvaDistorcaoCache) return curvaDistorcaoCache;
+        const n = 44100;
+        const curva = new Float32Array(n);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < n; ++i) {
+          const x = (i * 2) / n - 1;
+          curva[i] = ((3 + intensidade) * x * 20 * deg) / (Math.PI + intensidade * Math.abs(x));
+        }
+        curvaDistorcaoCache = curva;
+        return curva;
+      }
+
+      function tocarGuitarraBlackMetal(freq, duracao) {
+        if (!audioCtx) return;
+        const agora = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        osc1.type = "sawtooth";
+        osc2.type = "sawtooth";
+        // Leve desafinação gélida estilo Black Metal norueguês
+        osc1.frequency.setValueAtTime(freq, agora);
+        osc2.frequency.setValueAtTime(freq * 1.007, agora);
+
+        const shaper = audioCtx.createWaveShaper();
+        shaper.curve = obterCurvaDistorcao(480);
+        shaper.oversample = "2x";
+
+        const filtro = audioCtx.createBiquadFilter();
+        filtro.type = "bandpass";
+        filtro.frequency.setValueAtTime(1450, agora);
+        filtro.Q.setValueAtTime(1.1, agora);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, agora);
+        gain.gain.linearRampToValueAtTime(0.055, agora + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+
+        osc1.connect(shaper);
+        osc2.connect(shaper);
+        shaper.connect(filtro);
+        filtro.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(agora);
+        osc2.start(agora);
+        osc1.stop(agora + duracao);
+        osc2.stop(agora + duracao);
+      }
+
+      function tocarBaixoSombrio(freq, duracao) {
+        if (!audioCtx) return;
+        const agora = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq / 2, agora);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.08, agora);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(agora);
+        osc.stop(agora + duracao);
+      }
+
+      function tocarBateriaBlastBeat(passo) {
+        if (!audioCtx) return;
+        const agora = audioCtx.currentTime;
+
+        // Bumbo duplo contínuo (Double Bass Drum)
+        const oscKick = audioCtx.createOscillator();
+        const gainKick = audioCtx.createGain();
+        oscKick.type = "sine";
+        oscKick.frequency.setValueAtTime(115, agora);
+        oscKick.frequency.exponentialRampToValueAtTime(36, agora + 0.075);
+        gainKick.gain.setValueAtTime(0.14, agora);
+        gainKick.gain.exponentialRampToValueAtTime(0.001, agora + 0.08);
+        oscKick.connect(gainKick);
+        gainKick.connect(audioCtx.destination);
+        oscKick.start(agora);
+        oscKick.stop(agora + 0.085);
+
+        // Caixa / Prato cortante (Blast Beat nos passos ímpares)
+        if (passo % 2 === 1) {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.06);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(1800, agora);
+
+          const gainSnare = audioCtx.createGain();
+          gainSnare.gain.setValueAtTime(0.065, agora);
+          gainSnare.gain.exponentialRampToValueAtTime(0.001, agora + 0.06);
+
+          noise.connect(hp);
+          hp.connect(gainSnare);
+          gainSnare.connect(audioCtx.destination);
+          noise.start(agora);
+        }
+      }
+
+      function iniciarBlackMetal() {
+        if (!musicaAtiva || timerBlackMetal) return;
+        garantirAudioCtx();
+
+        // Riff melódico sombrio em Mi Menor Harmônico / Frígio com trítonos (32 semicolcheias)
+        const riffNotas = [
+          164.81, 164.81, 164.81, 164.81, 196.00, 196.00, 233.08, 233.08, // E3 - G3 - Bb3 (Trítono)
+          246.94, 246.94, 246.94, 246.94, 196.00, 196.00, 174.61, 174.61, // B3 - G3 - F3
+          164.81, 164.81, 164.81, 164.81, 246.94, 246.94, 261.63, 261.63, // E3 - B3 - C4
+          233.08, 233.08, 196.00, 196.00, 174.61, 174.61, 155.56, 155.56  // Bb3 - G3 - F3 - D#3
+        ];
+
+        // 195 BPM em semicolcheias (~77ms por nota) = Tremolo picking autêntico!
+        timerBlackMetal = setInterval(() => {
+          if (!musicaAtiva) return;
+          const idx = passoBlackMetal % riffNotas.length;
+          const freq = riffNotas[idx];
+
+          // Tremolo picking contínuo
+          tocarGuitarraBlackMetal(freq, 0.085);
+
+          // Baixo acompanha a tônica a cada 4 batidas
+          if (idx % 4 === 0) {
+            tocarBaixoSombrio(freq, 0.3);
+          }
+
+          // Blast beat frenético
+          tocarBateriaBlastBeat(passoBlackMetal);
+
+          passoBlackMetal++;
+        }, 78);
+      }
+
+      function pararBlackMetal() {
+        if (timerBlackMetal) {
+          clearInterval(timerBlackMetal);
+          timerBlackMetal = null;
+        }
+      }
+
+      function alternarMusicaBlackMetal() {
+        musicaAtiva = !musicaAtiva;
+        botaoMusica.textContent = musicaAtiva ? "🤘 Black Metal: ON" : "🔇 Black Metal: OFF";
+        if (musicaAtiva) {
+          iniciarBlackMetal();
+        } else {
+          pararBlackMetal();
+        }
+      }
 
       function tocarSom(freq, tipo, duracao, vol = 0.09) {
         try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === "suspended") audioCtx.resume();
+          garantirAudioCtx();
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = tipo;
@@ -530,7 +803,7 @@
       }
 
       // ============================================================
-      // TELA CHEIA (FULLSCREEN) PARA PC
+      // TELA CHEIA & SELETOR DE FASES
       // ============================================================
       function alternarTelaCheia() {
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -552,6 +825,36 @@
         const emTelaCheia = Boolean(document.fullscreenElement);
         botaoFullscreen.textContent = emTelaCheia ? "🗗 Sair Tela Cheia" : "🖥️ Tela Cheia";
         notificarAlturaPortal();
+      });
+
+      function selecionarFaseInterface(numFase) {
+        const num = Math.max(1, Math.min(TOTAL_FASES, Number(numFase) || 1));
+        faseSelecionadaInicio = num;
+        seletorFaseTopo.value = String(num);
+
+        botoesFaseInicio.forEach((btn) => {
+          btn.classList.toggle("ativo", Number(btn.dataset.fase) === num);
+        });
+
+        if (estadoJogo === "jogando") {
+          faseAtual = num;
+          carregarFase(faseAtual);
+          mostrarFeedback(`🗺️ Fase ${faseAtual} selecionada: ${obterNomeBioma(faseAtual)}!`, "acerto");
+        } else {
+          faseAtual = num;
+          carregarFase(faseAtual);
+        }
+      }
+
+      botoesFaseInicio.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selecionarFaseInterface(btn.dataset.fase);
+        });
+      });
+
+      seletorFaseTopo.addEventListener("change", (e) => {
+        selecionarFaseInterface(e.target.value);
+        e.target.blur(); // Devolve o foco para o teclado do jogo imediatamente
       });
 
       // ============================================================
@@ -576,6 +879,9 @@
         faseTexto.textContent = `${faseAtual}/6 • ${obterNomeBioma(faseAtual)} (${progresso}%)`;
         energiaTexto.textContent = `⚡ ${Math.round(energiaFogo)}%`;
         pontosTexto.textContent = pontos;
+        if (seletorFaseTopo.value !== String(faseAtual)) {
+          seletorFaseTopo.value = String(faseAtual);
+        }
       }
 
       function criarParticulas(x, y, cor, quantidade = 18) {
@@ -921,7 +1227,7 @@
         if (comTelaCheia && !document.fullscreenElement) {
           alternarTelaCheia();
         }
-        faseAtual = 1;
+        faseAtual = faseSelecionadaInicio;
         vidas = 3;
         pontos = 0;
         energiaFogo = 100;
@@ -931,6 +1237,10 @@
         telaInicio.classList.add("oculto");
         telaFim.classList.add("oculto");
         feedbackBanner.classList.add("oculto");
+
+        if (musicaAtiva) {
+          iniciarBlackMetal();
+        }
 
         carregarFase(faseAtual);
         notificarAlturaPortal();
@@ -960,7 +1270,7 @@
               score: Math.min(pontos, PONTOS_MAXIMOS),
               maxScore: PONTOS_MAXIMOS,
               timeMs: tempoTotalMs,
-              detail: { jogo: "metal-dragon-hd2d" }
+              detail: { jogo: "metal-dragon-black-metal" }
             },
             "*"
           );
@@ -1204,7 +1514,7 @@
           } else {
             finalizarJogo(
               true,
-              "Você conquistou a Cidadela Rúnica, a Fortaleza Dracônica e o Monte Vulcânico em HD-2D!"
+              "Você conquistou a Cidadela Rúnica, a Fortaleza Dracônica e o Monte Vulcânico ao som de Black Metal!"
             );
           }
         }
@@ -1246,7 +1556,6 @@
         ctx.fillStyle = gradCeu;
         ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
 
-        // Lua Pixelada HD-2D com halo atmosférico
         const luaX = 990 - Math.round(cameraX * 0.03);
         const haloLua = ctx.createRadialGradient(luaX, 110, 12, luaX, 110, 155);
         haloLua.addColorStop(0, "rgba(196, 181, 253, 0.5)");
@@ -1262,7 +1571,6 @@
 
         desenharRaiosVolumetricos("rgba(167, 139, 250, 0.07)");
 
-        // Montanhas 2.5D em camadas
         const offMont = Math.round(cameraX * 0.2) % 640;
         for (let m = -640; m < LARGURA_TELA + 640; m += 640) {
           const mx = m - offMont;
@@ -1281,7 +1589,6 @@
           ctx.fill();
         }
 
-        // Torres Rúnicas com profundidade lateral 2.5D
         const offCastelo = Math.round(cameraX * 0.45) % 840;
         for (let c = -840; c < LARGURA_TELA + 840; c += 840) {
           const cx = c - offCastelo;
@@ -1415,7 +1722,6 @@
         }
       }
 
-      // Plataformas com face superior em perspectiva 2.5D (quase 3D!)
       function desenharPlataformas() {
         let corProfundidade = "#4ade80";
         let corTopo1 = "#2dd4bf";
@@ -1443,10 +1749,8 @@
         for (const p of plataformas) {
           if (p.x + p.w < cameraX - 48 || p.x > cameraX + LARGURA_TELA + 48) continue;
 
-          // Contorno escuro
           px(p.x - 2, p.y - 12, p.w + 4, p.h + 14, "#07030c");
 
-          // Face superior inclinada em 2.5D (dá a sensação de profundidade quase 3D)
           ctx.fillStyle = corProfundidade;
           ctx.beginPath();
           ctx.moveTo(p.x + 10, p.y - 10);
@@ -1456,18 +1760,15 @@
           ctx.closePath();
           ctx.fill();
 
-          // Face frontal da plataforma
           const gradBloco = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
           gradBloco.addColorStop(0, corBase1);
           gradBloco.addColorStop(1, corBase2);
           ctx.fillStyle = gradBloco;
           ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h));
 
-          // Borda frontal chanfrada
           px(p.x, p.y, p.w, 8, corTopo1);
           px(p.x, p.y + 8, p.w, 6, corTopo2);
 
-          // Tijolos pixelados com relevo
           for (let tx = p.x + 12; tx < p.x + p.w - 28; tx += 42) {
             px(tx, p.y + 22, 30, 12, corTijolo);
             px(tx, p.y + 22, 30, 2, corTopo1);
@@ -1479,9 +1780,6 @@
         }
       }
 
-      // ============================================================
-      // DRAGÃO GIGANTE PIXELADO HD-2D COM ANIMAÇÕES COMPLETAS
-      // ============================================================
       function desenharSpriteDragao(x, y, dir, alpha = 1, ehSombraDash = false) {
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -1495,19 +1793,16 @@
           return;
         }
 
-        // Sombra 2.5D projetada na plataforma
         if (dragao.noChao) {
           px(-48, 100, 96, 8, "rgba(0, 0, 0, 0.55)");
           px(-38, 102, 76, 4, "rgba(0, 0, 0, 0.7)");
         }
 
-        // Animações dinâmicas
-        const resp = Math.floor(frameContador / 10) % 2; // Respiração do tronco
-        const ondaCauda = Math.floor(frameContador / 4) % 3; // Movimento fluido da cauda
+        const resp = Math.floor(frameContador / 10) % 2;
+        const ondaCauda = Math.floor(frameContador / 4) % 3;
         const caminhada = dragao.vx !== 0 && dragao.noChao ? Math.floor(frameContador / 4) % 4 : 0;
         const bocaAberta = dragao.bocaAbertaTempo > 0;
 
-        // Asas de Energia Dracônica ao planar ou dar pulo duplo
         if (dragao.planando || (!dragao.noChao && dragao.pulosRestantes === 0 && dragao.vy < 0)) {
           const baterAsa = Math.floor(frameContador / 3) % 2 === 0 ? -6 : 4;
           px(-44, 14 + baterAsa, 28, 8, "#0d9488");
@@ -1516,7 +1811,6 @@
           px(-58, 16 + baterAsa, 26, 14, "rgba(45, 212, 191, 0.6)");
         }
 
-        // Aura e chicote da cauda no Golpe de Cauda (G / X)
         if (dragao.caudaTempo > 0) {
           const haloCauda = ctx.createRadialGradient(16, 52, 8, 16, 52, 82);
           haloCauda.addColorStop(0, "rgba(244, 114, 182, 0.8)");
@@ -1529,17 +1823,14 @@
           px(34, 36, 38, 4, "#fbcfe8");
         }
 
-        // 1. CAUDA SERPENTINA LONGA E ARTICULADA (3 segmentos)
         const cy1 = 46 + (ondaCauda === 1 ? -3 : ondaCauda === 2 ? 3 : 0);
         const cy2 = 42 + (ondaCauda === 2 ? -5 : ondaCauda === 0 ? 4 : 0);
         const cy3 = 36 + (ondaCauda === 0 ? -6 : ondaCauda === 1 ? 5 : 0);
 
-        // Contorno da cauda
         px(-52, cy1 - 2, 22, 22, "#120824");
         px(-70, cy2 - 2, 22, 18, "#120824");
         px(-86, cy3 - 2, 20, 14, "#120824");
 
-        // Preenchimento verde-menta, ciano e ponta roxa/fogo
         px(-50, cy1, 18, 18, "#10b981");
         px(-48, cy1 + 2, 14, 10, "#34d399");
         px(-46, cy1 + 12, 12, 5, "#6b21a8");
@@ -1552,13 +1843,11 @@
         px(-82, cy3 + 2, 10, 4, "#f97316");
         px(-80, cy3 + 3, 6, 2, "#fde047");
 
-        // 2. CORPO ROBUSTO COM ESCAMAS 2.5D E BARRIGA SEGMENTADA
-        px(-36, 30 + resp, 54, 48, "#120824"); // Contorno
-        px(-34, 32 + resp, 50, 44, "#059669"); // Sombra lateral 3D
-        px(-32, 32 + resp, 44, 34, "#10b981"); // Base esmeralda
-        px(-30, 32 + resp, 38, 20, "#34d399"); // Luz superior menta
+        px(-36, 30 + resp, 54, 48, "#120824");
+        px(-34, 32 + resp, 50, 44, "#059669");
+        px(-32, 32 + resp, 44, 34, "#10b981");
+        px(-30, 32 + resp, 38, 20, "#34d399");
 
-        // Escamas detalhadas (dithering HD-2D)
         px(-28, 35 + resp, 6, 6, "#bef264");
         px(-18, 37 + resp, 6, 6, "#a7f3d0");
         px(-8, 35 + resp, 6, 6, "#bef264");
@@ -1567,15 +1856,13 @@
         px(-14, 47 + resp, 6, 6, "#bef264");
         px(-4, 45 + resp, 6, 6, "#a7f3d0");
 
-        // Peitoral / Barriga blindada em roxo e bronze metálico
         px(-28, 56 + resp, 40, 18, "#4c1d95");
         px(-26, 58 + resp, 8, 14, "#c2410c");
         px(-16, 58 + resp, 8, 14, "#ea580c");
         px(-6, 58 + resp, 8, 14, "#c2410c");
         px(4, 58 + resp, 6, 14, "#ea580c");
-        px(-24, 60 + resp, 34, 3, "#fdba74"); // Brilho metálico
+        px(-24, 60 + resp, 34, 3, "#fdba74");
 
-        // 3. ESPINHOS DORSAIS CRISTALINOS
         const corEspinho = dragao.planando ? "#2dd4bf" : "#8b5cf6";
         px(-32, 24 + resp, 8, 8, "#5b21b6");
         px(-30, 24 + resp, 4, 4, "#c4b5fd");
@@ -1583,30 +1870,24 @@
         px(-18, 21 + resp, 4, 5, "#f472b6");
         px(-8, 24 + resp, 8, 8, "#5b21b6");
 
-        // 4. PERNAS E GARRAS ARTICULADAS (4 frames de corrida)
         const pEsqY = caminhada === 1 ? -6 : caminhada === 3 ? 3 : 0;
         const pDirY = caminhada === 3 ? -6 : caminhada === 1 ? 3 : 0;
         const pEsqX = caminhada === 1 ? 4 : caminhada === 3 ? -4 : 0;
         const pDirX = caminhada === 3 ? 4 : caminhada === 1 ? -4 : 0;
 
-        // Perna traseira
         px(-24 + pEsqX, 76 + pEsqY, 14, 18, "#047857");
         px(-28 + pEsqX, 92 + pEsqY, 20, 8, "#facc15");
         px(-28 + pEsqX, 92 + pEsqY, 6, 4, "#fef08a");
 
-        // Perna dianteira
         px(4 + pDirX, 76 + pDirY, 14, 18, "#10b981");
         px(6 + pDirX, 76 + pDirY, 10, 12, "#34d399");
         px(0 + pDirX, 92 + pDirY, 22, 8, "#fde047");
         px(16 + pDirX, 94 + pDirY, 6, 6, "#ffffff");
 
-        // 5. CABEÇA IMPONENTE, CHIFRES RETORCIDOS E MANDÍBULA ANIMADA
         const hy = resp;
-        // Contorno da cabeça
         px(-8, 0 + hy, 50, 38, "#120824");
         px(36, 12 + hy, 22, 24, "#120824");
 
-        // Chifres retorcidos com gradiente roxo -> bronze -> ouro
         px(-14, -12 + hy, 10, 14, "#581c87");
         px(-22, -22 + hy, 14, 10, "#7e22ce");
         px(-20, -22 + hy, 8, 4, "#fde047");
@@ -1615,41 +1896,36 @@
         px(10, -24 + hy, 12, 10, "#ea580c");
         px(12, -24 + hy, 8, 4, "#fef08a");
 
-        // Crânio e focinho 2.5D
         px(-6, 2 + hy, 46, 28, "#059669");
         px(-4, 2 + hy, 42, 20, "#10b981");
         px(0, 2 + hy, 34, 10, "#34d399");
         px(36, 14 + hy, 20, 14, "#6ee7b7");
-        px(48, 14 + hy, 4, 4, "#064e3b"); // Narina
+        px(48, 14 + hy, 4, 4, "#064e3b");
 
-        // Mandíbula (abre quando dispara fogo!)
         const abrirBoca = bocaAberta ? 7 : 0;
         if (bocaAberta) {
-          px(24, 26 + hy, 28, 9, "#991b1b"); // Interior da boca
-          px(38, 25 + hy, 4, 4, "#ffffff"); // Presa superior
+          px(24, 26 + hy, 28, 9, "#991b1b");
+          px(38, 25 + hy, 4, 4, "#ffffff");
           px(46, 25 + hy, 4, 4, "#ffffff");
         }
         px(-4, 28 + hy + abrirBoca, 36, 8, "#5b21b6");
         px(32, 28 + hy + abrirBoca, 22, 7, "#4c1d95");
 
-        // Olho âmbar expressivo com brilho especular
         px(16, 8 + hy, 14, 14, "#1e1b4b");
         px(18, 8 + hy, 12, 12, "#ea580c");
         px(20, 10 + hy, 8, 8, "#f97316");
         px(24, 10 + hy, 4, 4, "#ffffff");
 
-        // Bigode oriental dourado esvoaçante
         px(44, 22 + hy, 10, 4, "#fde047");
         px(52, 26 + hy + (ondaCauda * 2), 6, 12, "#facc15");
 
-        // 6. GUITARRA ELÉTRICA FLYING V COM DETALHES METÁLICOS
         const gy = 48 + resp;
         px(-2, gy - 2, 34, 18, "#120824");
         px(0, gy, 30, 14, "#be185d");
         px(2, gy + 2, 24, 6, "#ec4899");
-        px(6, gy + 4, 12, 3, "#f9a8d4"); // Captadores
-        px(30, gy + 3, 24, 6, "#fde047"); // Braço da guitarra
-        px(52, gy + 1, 8, 10, "#db2777"); // Headstock
+        px(6, gy + 4, 12, 3, "#f9a8d4");
+        px(30, gy + 3, 24, 6, "#fde047");
+        px(52, gy + 1, 8, 10, "#db2777");
 
         ctx.restore();
       }
@@ -1682,7 +1958,6 @@
             continue;
           }
 
-          // Sombra de contato
           px(x + 6, y + 67, 42, 6, "rgba(0, 0, 0, 0.5)");
 
           if (ini.maxVida > 1) {
@@ -1738,7 +2013,6 @@
           px(c.x + 7, c.y + 9 + flutuar, 8, 8, "#ffffff");
         }
 
-        // Baú do Tesouro HD-2D
         const haloBau = ctx.createRadialGradient(
           bauTesouro.x + 34,
           bauTesouro.y + 32,
@@ -1758,7 +2032,6 @@
         px(bauTesouro.x, bauTesouro.y + 18, 68, 6, "#fde047");
         px(bauTesouro.x + 28, bauTesouro.y + 14, 12, 18, "#fef08a");
 
-        // Bolas de Fogo HD-2D com halo luminoso
         for (const f of projeteisDragao) {
           const cx = f.x + f.w / 2;
           const cy = f.y + f.h / 2;
@@ -1874,6 +2147,7 @@
       botaoComecarFull.addEventListener("click", () => iniciarJogo(true));
       botaoReiniciar.addEventListener("click", () => iniciarJogo(false));
       botaoFullscreen.addEventListener("click", alternarTelaCheia);
+      botaoMusica.addEventListener("click", alternarMusicaBlackMetal);
 
       botaoTema.addEventListener("click", () => {
         document.body.classList.toggle("tema-claro");
