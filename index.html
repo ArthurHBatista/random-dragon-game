@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalDragon 16-Bit HD - World Map & Black Metal Edition</title>
+  <title>MetalDragon 16-Bit HD - Boss Fight Edition</title>
   <style>
     :root {
       --bg-pagina: #05020a;
@@ -161,7 +161,7 @@
 
     .feedback-banner {
       position: absolute;
-      top: 14px;
+      top: 56px;
       left: 50%;
       transform: translateX(-50%);
       padding: 8px 18px;
@@ -509,7 +509,7 @@
       const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const TOTAL_FASES = 6;
-      const PONTOS_MAXIMOS = 5500;
+      const PONTOS_MAXIMOS = 6500;
       const CHAO_Y = 516;
       const GRAVIDADE = 0.76;
       const FORCA_PULO = -16.2;
@@ -562,12 +562,12 @@
         },
         {
           id: 6,
-          nome: "Monte Vulcânico",
+          nome: "Monte Vulcânico (BOSS)",
           dificuldade: "★★★★★★",
           cor: "#ef4444",
           mapX: 1135,
           mapY: 205,
-          descricao: "O coração do magma! Plataformas que afundam na lava, gêiseres de fogo e batalha final."
+          descricao: "O coração do magma! Plataformas que afundam na lava, gêiseres e a BOSS FIGHT contra IGNIS REX!"
         }
       ];
 
@@ -617,6 +617,12 @@
         rastrosDash: []
       };
 
+      // Estado completo do Chefe Final da Fase 6: IGNIS REX
+      let boss = null;
+      let arenaBoss = null;
+      let pilaresFogoBoss = [];
+      let ondasChoqueBoss = [];
+
       let plataformas = [];
       let inimigos = [];
       let cristais = [];
@@ -626,7 +632,7 @@
       let particulas = [];
       let brasasAmbiente = [];
       let estrelasFundo = [];
-      let bauTesouro = { x: 4000, y: CHAO_Y - 64, largura: 68, altura: 64 };
+      let bauTesouro = { x: 4000, y: CHAO_Y - 68, largura: 72, altura: 68, trancado: false };
 
       // ============================================================
       // MOTOR DE ÁUDIO BLACK METAL (AMP SIM + REVERB + BLAST BEATS)
@@ -894,6 +900,10 @@
         tocarSom(critico ? 155 : 120, "sawtooth", 0.16, 0.13);
         setTimeout(() => tocarSom(critico ? 330 : 240, "square", 0.16, 0.1), 40);
       }
+      function somRugidoBoss() {
+        tocarSom(68, "sawtooth", 0.45, 0.22);
+        setTimeout(() => tocarSom(52, "square", 0.4, 0.2), 110);
+      }
       function somHitInimigo() { tocarSom(92, "square", 0.15, 0.15); }
       function somErro() { tocarSom(72, "triangle", 0.25, 0.17); }
       function somVitoria() {
@@ -966,7 +976,7 @@
         feedbackBanner.textContent = texto;
         feedbackBanner.className = "feedback-banner " + (tipo === "acerto" ? "feedback-acerto" : "feedback-erro");
         if (timerFeedback) clearTimeout(timerFeedback);
-        timerFeedback = setTimeout(() => feedbackBanner.classList.add("oculto"), 2200);
+        timerFeedback = setTimeout(() => feedbackBanner.classList.add("oculto"), 2400);
       }
 
       function obterNomeBioma(num) {
@@ -977,6 +987,8 @@
         vidasTexto.textContent = vidas > 0 ? "❤️".repeat(vidas) : "💀";
         if (estadoJogo === "mapa") {
           faseTexto.textContent = `Mapa • Fase ${faseSelecionadaMapa}: ${obterNomeBioma(faseSelecionadaMapa)}`;
+        } else if (boss && boss.ativo) {
+          faseTexto.textContent = `6/6 • BOSS: IGNIS REX`;
         } else {
           const progresso = Math.min(100, Math.max(0, Math.round((dragao.x / (larguraFaseAtual - 240)) * 100)));
           faseTexto.textContent = `${faseAtual}/6 • ${obterNomeBioma(faseAtual)} (${progresso}%)`;
@@ -1025,7 +1037,7 @@
       }
 
       // ============================================================
-      // GERADOR DE FASES VARIADAS COM DIFICULDADE PROGRESSIVA
+      // GERADOR DE FASES VARIADAS + ARENA BOSS NA FASE 6
       // ============================================================
       function carregarFase(num) {
         dragao.x = 64;
@@ -1046,6 +1058,11 @@
         cameraX = 0;
         ventoAtualX = 0;
 
+        boss = null;
+        arenaBoss = null;
+        pilaresFogoBoss = [];
+        ondasChoqueBoss = [];
+
         projeteisDragao = [];
         projeteisInimigos = [];
         particulas = [];
@@ -1054,7 +1071,8 @@
         cristais = [];
         geiseresLava = [];
 
-        const totalTrechos = 6 + num * 2;
+        // Na Fase 6, o percurso vulcânico leva direto à Arena Colossal do Boss
+        const totalTrechos = num === 6 ? 10 : 6 + num * 2;
         let cursorX = 0;
 
         plataformas.push({
@@ -1190,44 +1208,133 @@
           cursorX += larguraPlat + (tipoPlat === "movelX" ? 75 + num * 8 : 0);
         }
 
-        cursorX += 84;
-        const platFinal = {
-          tipo: "solida",
-          x: cursorX,
-          y: CHAO_Y - 24,
-          w: 480,
-          h: ALTURA_TELA - (CHAO_Y - 24),
-          baseX: cursorX,
-          baseY: CHAO_Y - 24,
-          dir: 1
-        };
-        plataformas.push(platFinal);
+        cursorX += 96;
 
-        inimigos.push({
-          tipo: "escudeiro",
-          x: platFinal.x + 150,
-          y: platFinal.y - 76,
-          w: 58,
-          h: 76,
-          minX: platFinal.x + 40,
-          maxX: platFinal.x + 280,
-          dir: -1,
-          vida: 3 + num,
-          maxVida: 3 + num,
-          vivo: true,
-          recargaTiro: 75,
-          piscarDano: 0,
-          escudoAtivo: true
-        });
+        if (num === 6) {
+          // ========================================================
+          // ARENA FINAL DA BOSS FIGHT (1280px de largura total)
+          // ========================================================
+          const arenaX = cursorX;
+          const arenaW = 1280;
+          const arenaChaoY = CHAO_Y - 12;
 
-        bauTesouro = {
-          x: platFinal.x + platFinal.w - 104,
-          y: platFinal.y - 68,
-          largura: 72,
-          altura: 68
-        };
+          // Piso principal da arena vulcânica
+          plataformas.push({
+            tipo: "solida",
+            x: arenaX,
+            y: arenaChaoY,
+            w: arenaW,
+            h: ALTURA_TELA - arenaChaoY,
+            baseX: arenaX,
+            baseY: arenaChaoY,
+            dir: 1
+          });
 
-        larguraFaseAtual = platFinal.x + platFinal.w + 48;
+          // Duas plataformas elevadas laterais para manobras aéreas contra o Boss
+          plataformas.push({
+            tipo: "solida",
+            x: arenaX + 180,
+            y: arenaChaoY - 135,
+            w: 220,
+            h: 28,
+            baseX: arenaX + 180,
+            baseY: arenaChaoY - 135,
+            dir: 1
+          });
+          plataformas.push({
+            tipo: "solida",
+            x: arenaX + arenaW - 400,
+            y: arenaChaoY - 135,
+            w: 220,
+            h: 28,
+            baseX: arenaX + arenaW - 400,
+            baseY: arenaChaoY - 135,
+            dir: 1
+          });
+
+          // Cristais de recarga nas plataformas superiores da arena
+          cristais.push({ x: arenaX + 275, y: arenaChaoY - 195, coletado: false });
+          cristais.push({ x: arenaX + arenaW - 305, y: arenaChaoY - 195, coletado: false });
+
+          arenaBoss = {
+            x: arenaX,
+            w: arenaW,
+            chaoY: arenaChaoY,
+            fechada: false
+          };
+
+          boss = {
+            nome: "IGNIS REX, O TIRANO DO MAGMA",
+            x: arenaX + arenaW - 320,
+            y: arenaChaoY - 196,
+            w: 210,
+            h: 196,
+            vx: 0,
+            vy: 0,
+            dir: -1,
+            vida: 42,
+            maxVida: 42,
+            vivo: true,
+            ativo: false,
+            enfurecido: false,
+            estado: "pairando", // "pairando" | "preparando_investida" | "investida" | "cuspindo" | "erupcao"
+            timerEstado: 90,
+            piscarDano: 0,
+            bocaAberta: 0,
+            recargaCristais: 360
+          };
+
+          bauTesouro = {
+            x: arenaX + arenaW - 120,
+            y: arenaChaoY - 68,
+            largura: 72,
+            altura: 68,
+            trancado: true
+          };
+
+          larguraFaseAtual = arenaX + arenaW;
+        } else {
+          // Fases 1 a 5: Plataforma Final com Guardião de Elite e Baú
+          const platFinal = {
+            tipo: "solida",
+            x: cursorX,
+            y: CHAO_Y - 24,
+            w: 480,
+            h: ALTURA_TELA - (CHAO_Y - 24),
+            baseX: cursorX,
+            baseY: CHAO_Y - 24,
+            dir: 1
+          };
+          plataformas.push(platFinal);
+
+          inimigos.push({
+            tipo: "escudeiro",
+            x: platFinal.x + 150,
+            y: platFinal.y - 76,
+            w: 58,
+            h: 76,
+            minX: platFinal.x + 40,
+            maxX: platFinal.x + 280,
+            dir: -1,
+            vida: 3 + num,
+            maxVida: 3 + num,
+            vivo: true,
+            recargaTiro: 75,
+            piscarDano: 0,
+            escudoAtivo: true
+          });
+
+          bauTesouro = {
+            x: platFinal.x + platFinal.w - 104,
+            y: platFinal.y - 68,
+            largura: 72,
+            altura: 68,
+            trancado: false
+          };
+
+          larguraFaseAtual = platFinal.x + platFinal.w + 48;
+        }
+
         atualizarPainel();
       }
 
@@ -1277,6 +1384,7 @@
             h: 128
           };
 
+          // Rebate projéteis inimigos e do Boss!
           for (let i = projeteisInimigos.length - 1; i >= 0; i--) {
             const fl = projeteisInimigos[i];
             if (colide(alcance, fl)) {
@@ -1284,14 +1392,14 @@
               projeteisDragao.push({
                 x: fl.x,
                 y: fl.y,
-                w: 40,
-                h: 20,
-                vx: dragao.direcao * 15.5,
-                dano: 2,
+                w: 44,
+                h: 24,
+                vx: dragao.direcao * 16.5,
+                dano: 3,
                 critico: true
               });
-              pontos += 50;
-              mostrarFeedback("🌀 Flecha rebatida com a cauda! +50 pts", "acerto");
+              pontos += 60;
+              mostrarFeedback("🌀 Projétil rebatido com a cauda! +60 pts", "acerto");
             }
           }
 
@@ -1304,6 +1412,11 @@
               }
               atingirInimigo(ini, 2);
             }
+          }
+
+          // Golpe de cauda direto no Boss
+          if (boss && boss.vivo && boss.ativo && colide(alcance, boss)) {
+            atingirBoss(3);
           }
         }
       }
@@ -1361,6 +1474,38 @@
         atualizarPainel();
       }
 
+      function atingirBoss(dano) {
+        if (!boss || !boss.vivo) return;
+        boss.vida = Math.max(0, boss.vida - dano);
+        boss.piscarDano = 8;
+        somHitInimigo();
+        criarParticulas(boss.x + boss.w * 0.5, boss.y + boss.h * 0.45, "#fde047", 24);
+
+        // Entra em Modo Fúria ao atingir 50% de vida
+        if (!boss.enfurecido && boss.vida > 0 && boss.vida <= boss.maxVida * 0.5) {
+          boss.enfurecido = true;
+          tremorTela = prefereMenosAnimacao ? 0 : 18;
+          somRugidoBoss();
+          mostrarFeedback("🔥 IGNIS REX ENTROU EM FÚRIA VULCÂNICA! Cuidado com os pilares de fogo!", "erro");
+        }
+
+        if (boss.vida <= 0) {
+          boss.vivo = false;
+          boss.ativo = false;
+          bauTesouro.trancado = false;
+          pontos += 1200;
+          tremorTela = prefereMenosAnimacao ? 0 : 25;
+          somVitoria();
+          pilaresFogoBoss = [];
+          ondasChoqueBoss = [];
+          projeteisInimigos = [];
+          criarParticulas(boss.x + 100, boss.y + 100, "#f97316", 65);
+          criarParticulas(boss.x + 100, boss.y + 100, "#fde047", 50);
+          mostrarFeedback("🏆 IGNIS REX FOI DERROTADO! Abra o Baú Supremo à direita!", "acerto");
+        }
+        atualizarPainel();
+      }
+
       function perderVida(motivo) {
         vidas--;
         tremorTela = prefereMenosAnimacao ? 0 : 14;
@@ -1404,7 +1549,7 @@
         if (venceu) {
           pontos += vidas * 200;
           somVitoria();
-          tituloFim.textContent = "🏆 REINO CONQUISTADO AO SOM DE BLACK METAL! 🤘";
+          tituloFim.textContent = "🏆 IGNIS REX DERROTADO • REINO SALVO! 🤘";
         } else {
           tituloFim.textContent = "💀 DERROTADO NA BATALHA!";
         }
@@ -1421,12 +1566,147 @@
               score: Math.min(pontos, PONTOS_MAXIMOS),
               maxScore: PONTOS_MAXIMOS,
               timeMs: tempoTotalMs,
-              detail: { jogo: "metal-dragon-16bit" }
+              detail: { jogo: "metal-dragon-boss-fight" }
             },
             "*"
           );
         } catch (e) {}
         notificarAlturaPortal();
+      }
+
+      // ============================================================
+      // IA E ATAQUES DO CHEFE FINAL (IGNIS REX)
+      // ============================================================
+      function atualizarBoss() {
+        if (!boss || !arenaBoss) return;
+
+        // Ativa a arena quando o dragão entra no território do Boss
+        if (!arenaBoss.fechada && dragao.x >= arenaBoss.x + 110) {
+          arenaBoss.fechada = true;
+          boss.ativo = true;
+          tremorTela = prefereMenosAnimacao ? 0 : 16;
+          somRugidoBoss();
+          mostrarFeedback("🐉 BOSS FIGHT: IGNIS REX DESPERTOU! Destrua o Tirano do Magma!", "erro");
+        }
+
+        if (!boss.vivo || !boss.ativo) return;
+
+        if (boss.piscarDano > 0) boss.piscarDano--;
+        if (boss.bocaAberta > 0) boss.bocaAberta--;
+
+        // Respawn periódico dos cristais da arena para o jogador não ficar sem energia
+        boss.recargaCristais--;
+        if (boss.recargaCristais <= 0) {
+          boss.recargaCristais = 380;
+          for (const c of cristais) {
+            if (c.x >= arenaBoss.x) c.coletado = false;
+          }
+        }
+
+        const multVel = boss.enfurecido ? 1.45 : 1.0;
+        const centroBoss = boss.x + boss.w * 0.5;
+        const centroDragao = dragao.x + dragao.largura * 0.5;
+
+        boss.timerEstado--;
+
+        if (boss.estado === "pairando") {
+          boss.dir = centroDragao < centroBoss ? -1 : 1;
+          // Flutua e patrulha suavemente
+          boss.x += boss.dir * 2.2 * multVel;
+          boss.y = (arenaBoss.chaoY - boss.h - 24) + Math.sin(frameContador * 0.06) * 26;
+
+          if (boss.timerEstado <= 0) {
+            const sorteio = Math.random();
+            if (sorteio < 0.38) {
+              boss.estado = "cuspindo";
+              boss.timerEstado = 55;
+              boss.bocaAberta = 50;
+            } else if (sorteio < 0.74) {
+              boss.estado = "preparando_investida";
+              boss.timerEstado = 42;
+              boss.dir = centroDragao < centroBoss ? -1 : 1;
+              somRugidoBoss();
+            } else {
+              boss.estado = "erupcao";
+              boss.timerEstado = 65;
+              boss.bocaAberta = 60;
+              somRugidoBoss();
+              // Cria 4 pilares verticais de lava na arena
+              for (let k = 0; k < 4; k++) {
+                const pxPilar = arenaBoss.x + 140 + k * 270 + (Math.random() * 80 - 40);
+                pilaresFogoBoss.push({
+                  x: pxPilar,
+                  w: 54,
+                  timer: 0,
+                  maxTimer: 95
+                });
+              }
+            }
+          }
+        } else if (boss.estado === "cuspindo") {
+          boss.dir = centroDragao < centroBoss ? -1 : 1;
+          if (boss.timerEstado === 36 || (boss.enfurecido && boss.timerEstado === 18)) {
+            somFogo(true);
+            const bocaX = boss.dir === 1 ? boss.x + boss.w - 10 : boss.x - 36;
+            const bocaY = boss.y + 62;
+            const velocidadesY = [-2.4, 0, 2.2];
+            velocidadesY.forEach((vyBola) => {
+              projeteisInimigos.push({
+                x: bocaX,
+                y: bocaY,
+                w: 36,
+                h: 22,
+                vx: boss.dir * (7.2 * multVel),
+                vy: vyBola,
+                ehMagmaBoss: true
+              });
+            });
+          }
+          if (boss.timerEstado <= 0) {
+            boss.estado = "pairando";
+            boss.timerEstado = boss.enfurecido ? 65 : 95;
+          }
+        } else if (boss.estado === "preparando_investida") {
+          // Desce para o nível do chão antes de avançar
+          boss.y += ((arenaBoss.chaoY - boss.h) - boss.y) * 0.18;
+          if (boss.timerEstado <= 0) {
+            boss.estado = "investida";
+            boss.timerEstado = 52;
+            // Solta onda de choque rasteira no chão
+            ondasChoqueBoss.push({
+              x: boss.dir === -1 ? boss.x : boss.x + boss.w,
+              y: arenaBoss.chaoY - 34,
+              w: 42,
+              h: 34,
+              vx: boss.dir * (9.5 * multVel)
+            });
+          }
+        } else if (boss.estado === "investida") {
+          boss.x += boss.dir * (11.5 * multVel);
+          criarParticulas(boss.x + boss.w * 0.5, boss.y + boss.h - 10, "#ea580c", 2);
+
+          if (boss.x <= arenaBoss.x + 24) {
+            boss.x = arenaBoss.x + 24;
+            boss.estado = "pairando";
+            boss.timerEstado = boss.enfurecido ? 55 : 85;
+          } else if (boss.x + boss.w >= arenaBoss.x + arenaBoss.w - 24) {
+            boss.x = arenaBoss.x + arenaBoss.w - 24 - boss.w;
+            boss.estado = "pairando";
+            boss.timerEstado = boss.enfurecido ? 55 : 85;
+          } else if (boss.timerEstado <= 0) {
+            boss.estado = "pairando";
+            boss.timerEstado = boss.enfurecido ? 55 : 85;
+          }
+        } else if (boss.estado === "erupcao") {
+          boss.y = (arenaBoss.chaoY - boss.h - 70) + Math.sin(frameContador * 0.2) * 10;
+          if (boss.timerEstado <= 0) {
+            boss.estado = "pairando";
+            boss.timerEstado = boss.enfurecido ? 60 : 90;
+          }
+        }
+
+        // Mantém o Boss dentro dos limites da arena
+        boss.x = Math.max(arenaBoss.x + 20, Math.min(arenaBoss.x + arenaBoss.w - boss.w - 20, boss.x));
       }
 
       // ============================================================
@@ -1546,12 +1826,21 @@
         dragao.x += dragao.vx + ventoAtualX;
         dragao.y += dragao.vy;
 
-        if (dragao.x < 0) dragao.x = 0;
-        if (dragao.x + dragao.largura > larguraFaseAtual) dragao.x = larguraFaseAtual - dragao.largura;
+        // Se a Arena do Boss fechou, impede o jogador de sair dela
+        if (arenaBoss && arenaBoss.fechada && boss && boss.vivo) {
+          if (dragao.x < arenaBoss.x + 16) dragao.x = arenaBoss.x + 16;
+          if (dragao.x + dragao.largura > arenaBoss.x + arenaBoss.w - 16) {
+            dragao.x = arenaBoss.x + arenaBoss.w - 16 - dragao.largura;
+          }
+          cameraX += (arenaBoss.x - cameraX) * 0.16;
+        } else {
+          if (dragao.x < 0) dragao.x = 0;
+          if (dragao.x + dragao.largura > larguraFaseAtual) dragao.x = larguraFaseAtual - dragao.largura;
 
-        const alvoCam = dragao.x - LARGURA_TELA * 0.32;
-        cameraX += (alvoCam - cameraX) * 0.14;
-        cameraX = Math.max(0, Math.min(larguraFaseAtual - LARGURA_TELA, cameraX));
+          const alvoCam = dragao.x - LARGURA_TELA * 0.32;
+          cameraX += (alvoCam - cameraX) * 0.14;
+          cameraX = Math.max(0, Math.min(larguraFaseAtual - LARGURA_TELA, cameraX));
+        }
 
         dragao.noChao = false;
         dragao.noGelo = false;
@@ -1595,6 +1884,7 @@
         }
 
         const caixaDragao = { x: dragao.x + 18, y: dragao.y + 16, w: dragao.largura - 36, h: dragao.altura - 20 };
+
         for (const g of geiseresLava) {
           if (g.timer >= 95 && dragao.invulneravel <= 0 && dragao.dashTempo <= 0) {
             const jato = { x: g.x, y: 180, w: g.w, h: ALTURA_TELA - 180 };
@@ -1620,6 +1910,34 @@
           }
         }
 
+        // Atualiza Boss e seus perigos de arena
+        atualizarBoss();
+
+        for (let i = pilaresFogoBoss.length - 1; i >= 0; i--) {
+          const pl = pilaresFogoBoss[i];
+          pl.timer++;
+          if (pl.timer >= 45 && pl.timer <= pl.maxTimer && dragao.invulneravel <= 0 && dragao.dashTempo <= 0) {
+            if (colide(caixaDragao, { x: pl.x, y: 80, w: pl.w, h: ALTURA_TELA - 80 })) {
+              perderVida("🔥 Queimado por um Pilar Vulcânico de Ignis Rex!");
+              return;
+            }
+          }
+          if (pl.timer > pl.maxTimer) pilaresFogoBoss.splice(i, 1);
+        }
+
+        for (let i = ondasChoqueBoss.length - 1; i >= 0; i--) {
+          const oc = ondasChoqueBoss[i];
+          oc.x += oc.vx;
+          if (dragao.invulneravel <= 0 && dragao.dashTempo <= 0 && colide(caixaDragao, oc)) {
+            perderVida("💥 Atingido pela Onda Sísmica do Boss! Pule por cima!");
+            return;
+          }
+          if (arenaBoss && (oc.x < arenaBoss.x || oc.x > arenaBoss.x + arenaBoss.w)) {
+            ondasChoqueBoss.splice(i, 1);
+          }
+        }
+
+        // Projéteis do Dragão atingindo inimigos comuns ou o Boss
         for (let i = projeteisDragao.length - 1; i >= 0; i--) {
           const f = projeteisDragao[i];
           f.x += f.vx;
@@ -1642,8 +1960,26 @@
             }
           }
 
+          if (!atingiu && boss && boss.vivo && boss.ativo && colide(f, boss)) {
+            atingiu = true;
+            atingirBoss(f.dano);
+          }
+
           if (atingiu || f.x < cameraX - 80 || f.x > cameraX + LARGURA_TELA + 80) {
             projeteisDragao.splice(i, 1);
+          }
+        }
+
+        // Colisão direta do Dragão com o corpo de Ignis Rex
+        if (boss && boss.vivo && boss.ativo && colide(caixaDragao, boss)) {
+          const pisouNaCabeca = dragao.vy > 0 && (dragao.y + dragao.altura - dragao.vy) <= boss.y + 36;
+          if (pisouNaCabeca) {
+            dragao.vy = FORCA_PULO * 0.85;
+            dragao.pulosRestantes = 1;
+            atingirBoss(2);
+          } else if (dragao.invulneravel <= 0 && dragao.dashTempo <= 0 && dragao.caudaTempo <= 0) {
+            perderVida("🐉 Esmagado por IGNIS REX! Use Dash (Shift) ou pule sobre a cabeça dele.");
+            return;
           }
         }
 
@@ -1673,7 +2009,8 @@
                   y: ini.y + 32,
                   w: 26,
                   h: 10,
-                  vx: dirTiro * (6.2 + faseAtual * 0.4)
+                  vx: dirTiro * (6.2 + faseAtual * 0.4),
+                  vy: 0
                 });
               }
             }
@@ -1695,14 +2032,18 @@
         for (let i = projeteisInimigos.length - 1; i >= 0; i--) {
           const fl = projeteisInimigos[i];
           fl.x += fl.vx;
+          fl.y += fl.vy || 0;
 
           if (dragao.invulneravel <= 0 && dragao.dashTempo <= 0 && dragao.caudaTempo <= 0 && colide(caixaDragao, fl)) {
             projeteisInimigos.splice(i, 1);
-            perderVida("🏹 Atingido por flecha! Rebata com a Cauda (G) ou use Dash (Shift).");
+            perderVida(fl.ehMagmaBoss
+              ? "🔥 Atingido pela bola de magma de Ignis Rex! Rebata com a Cauda (G) ou use Dash!"
+              : "🏹 Atingido por flecha! Rebata com a Cauda (G) ou use Dash (Shift)."
+            );
             return;
           }
 
-          if (fl.x < cameraX - 100 || fl.x > cameraX + LARGURA_TELA + 100) {
+          if (fl.x < cameraX - 100 || fl.x > cameraX + LARGURA_TELA + 100 || fl.y > ALTURA_TELA) {
             projeteisInimigos.splice(i, 1);
           }
         }
@@ -1719,7 +2060,7 @@
         atualizarPainel();
 
         const caixaBau = { x: bauTesouro.x, y: bauTesouro.y, w: bauTesouro.largura, h: bauTesouro.altura };
-        if (colide(caixaDragao, caixaBau)) {
+        if (!bauTesouro.trancado && colide(caixaDragao, caixaBau)) {
           pontos += 250;
           fasesConcluidas.add(faseAtual);
           if (faseAtual < TOTAL_FASES) {
@@ -1731,7 +2072,7 @@
           } else {
             finalizarJogo(
               true,
-              "Você dominou todos os 6 biomas do Reino Dracônico ao som de Black Metal!"
+              "Você derrotou IGNIS REX e conquistou todos os 6 biomas do Reino Dracônico ao som de Black Metal!"
             );
           }
         }
@@ -1745,7 +2086,6 @@
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
 
-      // Renderizador de Grade Pixel Art de Alta Precisão (cada caractere = 1 pixel escalado)
       function desenharGridPixel(grid, paleta, ox, oy, escala = 4) {
         for (let r = 0; r < grid.length; r++) {
           const linha = grid[r];
@@ -1765,26 +2105,26 @@
       }
 
       // ============================================================
-      // SPRITE PIXEL ART 16-BIT DO DRAGÃO (INSPIRADO NA REFERÊNCIA)
+      // SPRITE PIXEL ART 16-BIT DO DRAGÃO HERÓI
       // ============================================================
       const PALETA_DRAGAO = {
-        "O": "#0b0714", // Contorno escuro profundo
-        "D": "#064e3b", // Verde sombra profunda
-        "M": "#059669", // Verde esmeralda base
-        "L": "#10b981", // Verde médio vibrante
-        "H": "#34d399", // Verde luz / brilho de escama
-        "S": "#a7f3d0", // Reflexo especular
-        "B": "#b45309", // Barriga sombra (ocre escuro)
-        "Y": "#f59e0b", // Barriga base (âmbar dourado)
-        "G": "#fde047", // Barriga luz / chifres claros
-        "C": "#fef9c3", // Ponta dos chifres / dentes
-        "R": "#dc2626", // Boca / fogo interno
-        "E": "#f97316", // Íris de fogo / detalhes
-        "P": "#581c87", // Crista dorsal / guitarra base
-        "V": "#9333ea", // Crista luz / guitarra brilho
-        "W": "#ffffff", // Brilho nos olhos
-        "K": "#1e293b", // Braço da guitarra
-        "T": "#2dd4bf"  // Asa / brilho mágico
+        "O": "#0b0714",
+        "D": "#064e3b",
+        "M": "#059669",
+        "L": "#10b981",
+        "H": "#34d399",
+        "S": "#a7f3d0",
+        "B": "#b45309",
+        "Y": "#f59e0b",
+        "G": "#fde047",
+        "C": "#fef9c3",
+        "R": "#dc2626",
+        "E": "#f97316",
+        "P": "#581c87",
+        "V": "#9333ea",
+        "W": "#ffffff",
+        "K": "#1e293b",
+        "T": "#2dd4bf"
       };
 
       const SPRITE_DRAGAO_CORPO = [
@@ -1834,7 +2174,6 @@
           return;
         }
 
-        // Sombra realista no chão
         if (dragao.noChao) {
           px(-48, 106, 96, 8, "rgba(0, 0, 0, 0.58)");
           px(-36, 108, 72, 4, "rgba(0, 0, 0, 0.35)");
@@ -1845,18 +2184,15 @@
         const baterAsa = Math.floor(frameContador / 4) % 2;
         const bocaAberta = dragao.bocaAbertaTempo > 0;
 
-        // 1. Asa Membranosa Articulada (atrás do corpo)
         const asaY = dragao.planando || !dragao.noChao ? (baterAsa === 0 ? -12 : 4) : 14 + resp;
         px(-46, asaY, 34, 6, "#0b0714");
         px(-64, asaY - 8, 24, 8, "#0b0714");
         px(-44, asaY + 2, 30, 16, "#064e3b");
         px(-60, asaY - 6, 20, 18, "#059669");
         px(-56, asaY - 4, 14, 12, "#2dd4bf");
-        // Nervuras da asa
         px(-58, asaY - 4, 22, 3, "#fde047");
         px(-52, asaY + 4, 18, 3, "#f59e0b");
 
-        // 2. Cauda Articulada Sinuosa com Ponta Flamejante
         const onda = Math.floor(frameContador / 5) % 3;
         const ty1 = 68 + (onda === 1 ? -4 : onda === 2 ? 4 : 0);
         const ty2 = 60 + (onda === 2 ? -6 : onda === 0 ? 4 : 0);
@@ -1875,24 +2211,20 @@
         px(-86, ty3, 16, 10, "#9333ea");
         px(-92, ty3 + 2, 10, 6, "#f97316");
 
-        // Golpe giratório de cauda
         if (dragao.caudaTempo > 0) {
           px(18, 34, 68, 22, "#be185d");
           px(24, 38, 56, 14, "#f472b6");
           px(32, 42, 42, 6, "#ffffff");
         }
 
-        // 3. Corpo Principal em Pixel Art 16-Bit (escala 3.6 -> ~115x112px)
         desenharGridPixel(SPRITE_DRAGAO_CORPO, PALETA_DRAGAO, -58, resp, 3.6);
 
-        // Animação dinâmica das patas traseiras e garras ao caminhar
         if (caminhada !== 0) {
           const offPata = caminhada === 1 ? -6 : caminhada === 3 ? 5 : 0;
           px(-14, 96 + offPata, 18, 14, "#059669");
           px(-18, 106 + offPata, 24, 7, "#fde047");
         }
 
-        // Mandíbula extra quando cospe fogo
         if (bocaAberta) {
           px(12, 44 + resp, 34, 12, "#991b1b");
           px(16, 46 + resp, 26, 6, "#f97316");
@@ -1901,20 +2233,16 @@
           px(42, 44 + resp, 4, 5, "#ffffff");
         }
 
-        // 4. Guitarra Metal Pixel Art 16-Bit (estilo Flying V / Warlock roxa e dourada)
         const gy = 56 + resp;
-        // Corpo da guitarra
         px(-8, gy - 2, 38, 22, "#0b0714");
         px(-6, gy, 34, 18, "#6b21a8");
         px(-4, gy + 2, 28, 10, "#9333ea");
         px(-2, gy + 4, 22, 4, "#c084fc");
-        // Captadores e ponte metálica
         px(6, gy + 3, 6, 12, "#cbd5e1");
         px(16, gy + 3, 6, 12, "#fde047");
-        // Braço e headstock
         px(30, gy + 5, 28, 8, "#0b0714");
         px(30, gy + 6, 26, 6, "#78350f");
-        px(32, gy + 8, 24, 2, "#f8fafc"); // Cordas
+        px(32, gy + 8, 24, 2, "#f8fafc");
         px(54, gy + 2, 12, 14, "#0b0714");
         px(56, gy + 4, 8, 10, "#9333ea");
 
@@ -1931,6 +2259,164 @@
       }
 
       // ============================================================
+      // RENDERIZAÇÃO DO BOSS COLOSSAL 16-BIT: IGNIS REX
+      // ============================================================
+      const PALETA_BOSS = {
+        "O": "#090205", // Contorno obsidiana
+        "D": "#450a0a", // Escama carmesim sombra
+        "M": "#991b1b", // Escama carmesim base
+        "L": "#dc2626", // Escama vermelha viva
+        "H": "#f97316", // Brilho laranja magma
+        "Y": "#fde047", // Núcleo incandescente / chifres
+        "W": "#ffffff", // Fogo branco / dentes
+        "A": "#1e293b", // Armadura de ferro negro
+        "S": "#475569"  // Brilho metálico da armadura
+      };
+
+      const SPRITE_BOSS = [
+        "............OOOO....OOOO........",
+        "...........OYYYYOO..OYYYYO......",
+        "..........OYYHHYOO.OYYHHYO......",
+        ".........OODDLLOOOOOOOOOO.......",
+        "........OODHLLLLLLLLLLLLLO......",
+        ".......OYODHLLLLLLHLLHLLHLO.....",
+        "......OYYOODLLLLLLHLLOOYYO......",
+        ".....OYYOOODLLLLLLLLLOYWYO......",
+        ".....OO..OODLLLLLLLLLOOO........",
+        "........OODLLLLLLLLLLLLLLLO.....",
+        ".......OYODLLLLLLOOOOOOOOOO.....",
+        "......OYYOODLLLLOHHHHHHHHHHO....",
+        ".....OYYOOODLLLLOHWWWWWWWWOO....",
+        "....OOOO.OODLLLLOOOOOOOOOO......",
+        "........OODHLLLLLLLLLO..........",
+        ".......OYODHLLAAAAAAAO..........",
+        "......OYYOODLLASSSSSAO..........",
+        ".....OYYOOODLLAHHHHHHO..........",
+        "..OO.OOOO.OODLLAAAAAAAO.........",
+        ".OLLO....OODHLLASSSSSAO.........",
+        "OLLLLOO.OYODHLLAHHHHHHO.........",
+        "ODLLLLLOOYYODLLAAAAAAAO.........",
+        ".OODLLLLLLLLODLLYYYYYYO.........",
+        "...OODLLLLLLODLLHHHHHHO.........",
+        "....OODLLLLLODLLYYYYYYO.........",
+        ".....OODLLLLODLLOOOOOO..........",
+        "......OODLLLODOOLLLLO...........",
+        ".......OOOOOO.OODLLLLO..........",
+        ".............OODLLLLLLLO........",
+        "............OOYYYYOOYYYYO.......",
+        "............OOOOOO..OOOOO......."
+      ];
+
+      function desenharBoss() {
+        if (!boss || !boss.vivo) return;
+
+        ctx.save();
+        ctx.translate(Math.round(boss.x + boss.w / 2), Math.round(boss.y));
+        ctx.scale(boss.dir, 1);
+
+        const flutuar = Math.sin(frameContador * 0.08) * 5;
+        const baterAsa = Math.floor(frameContador / 4) % 2;
+
+        // Aura de fúria vulcânica quando abaixo de 50% de HP
+        if (boss.enfurecido) {
+          const aura = ctx.createRadialGradient(0, 95, 20, 0, 95, 150);
+          aura.addColorStop(0, "rgba(253, 224, 71, 0.45)");
+          aura.addColorStop(0.6, "rgba(234, 88, 12, 0.25)");
+          aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 95, 150, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Asas Demoníacas Gigantes
+        const wy = (baterAsa === 0 ? -18 : 12) + flutuar;
+        px(-90, wy, 72, 14, "#090205");
+        px(-125, wy - 16, 56, 16, "#090205");
+        px(-86, wy + 4, 66, 32, "#7f1d1d");
+        px(-120, wy - 12, 48, 34, "#b91c1c");
+        px(-112, wy - 8, 34, 22, "#f97316");
+        px(-116, wy - 6, 44, 5, "#fde047");
+
+        // Cauda de Magma Gigante
+        const onda = Math.floor(frameContador / 5) % 3;
+        px(-98, 118 + onda * 4, 38, 34, "#090205");
+        px(-94, 122 + onda * 4, 30, 26, "#991b1b");
+        px(-128, 106 - onda * 4, 36, 26, "#090205");
+        px(-124, 110 - onda * 4, 28, 18, "#ea580c");
+        px(-150, 92 + onda * 3, 28, 20, "#fde047");
+
+        // Corpo Colossal 16-Bit (escala 6.3 -> ~202x196px)
+        if (boss.piscarDano > 0 && frameContador % 2 === 0) {
+          px(-88, 8 + flutuar, 176, 180, "#ffffff");
+        } else {
+          desenharGridPixel(SPRITE_BOSS, PALETA_BOSS, -100, flutuar, 6.3);
+        }
+
+        // Mandíbula aberta quando prepara ataque de fogo
+        if (boss.bocaAberta > 0) {
+          px(20, 74 + flutuar, 64, 24, "#7f1d1d");
+          px(26, 78 + flutuar, 52, 14, "#fde047");
+          px(18, 96 + flutuar, 66, 14, "#991b1b");
+        }
+
+        ctx.restore();
+
+        // Portões de Magma fechando a Arena
+        if (arenaBoss && arenaBoss.fechada) {
+          px(arenaBoss.x, 120, 16, arenaBoss.chaoY - 120, "#ea580c");
+          px(arenaBoss.x + 4, 120, 8, arenaBoss.chaoY - 120, "#fde047");
+          px(arenaBoss.x + arenaBoss.w - 16, 120, 16, arenaBoss.chaoY - 120, "#ea580c");
+          px(arenaBoss.x + arenaBoss.w - 12, 120, 8, arenaBoss.chaoY - 120, "#fde047");
+        }
+
+        // Pilares de Fogo e Ondas Sísmicas da Arena
+        for (const pl of pilaresFogoBoss) {
+          if (pl.timer < 45) {
+            // Aviso luminoso no chão e teto antes da erupção
+            px(pl.x, arenaBoss.chaoY - 14, pl.w, 14, "#fde047");
+            px(pl.x + 12, 80, pl.w - 24, 24, "#f97316");
+          } else {
+            px(pl.x - 4, 80, pl.w + 8, arenaBoss.chaoY - 80, "#991b1b");
+            px(pl.x, 80, pl.w, arenaBoss.chaoY - 80, "#ea580c");
+            px(pl.x + 14, 80, pl.w - 28, arenaBoss.chaoY - 80, "#fde047");
+          }
+        }
+
+        for (const oc of ondasChoqueBoss) {
+          px(oc.x - 2, oc.y - 2, oc.w + 4, oc.h + 4, "#090205");
+          px(oc.x, oc.y, oc.w, oc.h, "#f97316");
+          px(oc.x + 8, oc.y + 6, oc.w - 16, oc.h - 10, "#fde047");
+        }
+      }
+
+      // Barra de Vida Gigante do Chefe no Topo da Tela
+      function desenharBarraVidaBossHUD() {
+        if (!boss || !boss.vivo || !boss.ativo) return;
+
+        const bw = 680;
+        const bh = 24;
+        const bx = Math.round((LARGURA_TELA - bw) / 2);
+        const by = 16;
+
+        px(bx - 6, by - 6, bw + 12, bh + 12, "rgba(9, 2, 5, 0.92)");
+        px(bx - 3, by - 3, bw + 6, bh + 6, boss.enfurecido ? "#fde047" : "#f97316");
+        px(bx, by, bw, bh, "#290505");
+
+        const larguraAtual = Math.round((boss.vida / boss.maxVida) * bw);
+        px(bx, by, larguraAtual, bh, boss.enfurecido ? "#ef4444" : "#ea580c");
+        px(bx, by, larguraAtual, 7, "#fde047");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 14px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        const titulo = boss.enfurecido
+          ? `🔥 ${boss.nome} [FÚRIA VULCÂNICA] • ${boss.vida}/${boss.maxVida} HP 🔥`
+          : `🐉 ${boss.nome} • ${boss.vida}/${boss.maxVida} HP`;
+        ctx.fillText(titulo, LARGURA_TELA / 2, by + 17);
+      }
+
+      // ============================================================
       // MAPA MUNDIAL 16-BIT DETALHADO
       // ============================================================
       function desenharMapaMundial() {
@@ -1941,7 +2427,6 @@
         ctx.fillStyle = gradMar;
         ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
 
-        // Ondas pixeladas no oceano
         for (let wy = 40; wy < ALTURA_TELA; wy += 48) {
           for (let wx = 20; wx < LARGURA_TELA; wx += 96) {
             const shift = ((frameContador >> 4) + wy) % 24;
@@ -1950,45 +2435,37 @@
           }
         }
 
-        // Borda costeira pixelada (areia / recifes)
         px(84, 122, 1112, 366, "#090414");
         px(90, 128, 1100, 354, "#ca8a04");
 
-        // 1. Terras Rúnicas (Roxo com torres pixeladas)
         px(96, 246, 186, 224, "#4c1d95");
         px(104, 254, 170, 208, "#6d28d9");
         px(130, 280, 24, 42, "#3b0764");
         px(195, 290, 24, 42, "#3b0764");
 
-        // 2. Floresta Sombria (Verde com copas de árvores)
         px(272, 160, 200, 226, "#064e3b");
         px(280, 168, 184, 210, "#059669");
         px(310, 190, 36, 28, "#047857");
         px(380, 205, 42, 32, "#10b981");
 
-        // 3. Abismo Cristalino (Gelo e cristais ciano)
         px(462, 266, 210, 212, "#164e63");
         px(470, 274, 194, 196, "#0891b2");
         px(510, 300, 28, 36, "#67e8f9");
         px(585, 315, 24, 30, "#a5f3fc");
 
-        // 4. Fortaleza Dracônica (Muralhas de aço)
         px(662, 140, 205, 220, "#1e293b");
         px(670, 148, 189, 204, "#334155");
         px(700, 175, 48, 36, "#0f172a");
 
-        // 5. Pico das Tempestades (Nuvens e picos nevados)
         px(857, 230, 200, 220, "#1e3a8a");
         px(865, 238, 184, 204, "#2563eb");
         px(905, 265, 44, 32, "#e0f2fe");
 
-        // 6. Monte Vulcânico (Cratera com lava)
         px(1037, 122, 162, 240, "#7f1d1d");
         px(1045, 130, 146, 224, "#b91c1c");
         px(1095, 150, 46, 26, "#f97316");
         px(1105, 155, 26, 16, "#fde047");
 
-        // Trilha pontilhada dourada conectando as fases
         ctx.save();
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 6;
@@ -2026,15 +2503,14 @@
           ctx.fillStyle = "#ffffff";
           ctx.font = "bold 20px 'Courier New', monospace";
           ctx.textAlign = "center";
-          ctx.fillText(concluida ? "★" : String(no.id), no.mapX, no.mapY + 7);
+          ctx.fillText(concluida ? "★" : (no.id === 6 ? "💀" : String(no.id)), no.mapX, no.mapY + 7);
 
-          px(no.mapX - 82, no.mapY + 28, 164, 22, "rgba(9, 4, 18, 0.92)");
+          px(no.mapX - 88, no.mapY + 28, 176, 22, "rgba(9, 4, 18, 0.92)");
           ctx.fillStyle = selecionado ? "#fde047" : "#f8fafc";
-          ctx.font = "bold 12px 'Courier New', monospace";
+          ctx.font = "bold 11px 'Courier New', monospace";
           ctx.fillText(no.nome, no.mapX, no.mapY + 43);
         }
 
-        // Mini-Dragão 16-bit sobre o nó selecionado no mapa
         const dy = Math.sin(frameContador * 0.16) * 4;
         const dx = Math.round(iconeDragaoMapa.x - 32);
         const dyy = Math.round(iconeDragaoMapa.y - 82 + dy);
@@ -2049,7 +2525,6 @@
         const offset = Math.round(cameraX * fatorParallax) % larguraMont;
         for (let mx = -larguraMont; mx < LARGURA_TELA + larguraMont; mx += larguraMont) {
           const x = mx - offset;
-          // Montanha de fundo
           ctx.fillStyle = corFundo;
           ctx.beginPath();
           ctx.moveTo(x - 40, CHAO_Y);
@@ -2057,7 +2532,6 @@
           ctx.lineTo(x + 320, CHAO_Y);
           ctx.fill();
 
-          // Montanha de frente com recorte pixelado
           ctx.fillStyle = corFrente;
           ctx.beginPath();
           ctx.moveTo(x + 120, CHAO_Y);
@@ -2065,7 +2539,6 @@
           ctx.lineTo(x + 450, CHAO_Y);
           ctx.fill();
 
-          // Neve / Brilho no cume
           if (corPico) {
             ctx.fillStyle = corPico;
             ctx.beginPath();
@@ -2080,11 +2553,9 @@
       }
 
       function desenharCenarioParallax() {
-        // Estrelas cintilantes nos céus noturnos
         const mostrarEstrelas = [1, 3, 5].includes(faseAtual);
 
         if (faseAtual === 1) {
-          // 1. Cidadela Rúnica (Noite Roxa, Lua com Crateras e Castelo Gótico)
           const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
           grad.addColorStop(0, "#09051d");
           grad.addColorStop(0.55, "#1e1647");
@@ -2092,7 +2563,6 @@
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, LARGURA_TELA, ALTURA_TELA);
 
-          // Lua Cheia 16-bit com crateras
           const luaX = 990 - Math.round(cameraX * 0.03);
           px(luaX - 36, 72, 72, 72, "#ede9fe");
           px(luaX - 28, 64, 56, 88, "#f5f3ff");
@@ -2108,18 +2578,15 @@
             const cx = c - offCastelo;
             px(cx + 110, 170, 128, 350, "#120d29");
             px(cx + 118, 178, 112, 342, "#281e54");
-            // Ameias do castelo
             for (let am = 0; am < 112; am += 28) {
               px(cx + 118 + am, 162, 16, 16, "#281e54");
             }
-            // Vitrais iluminados
             px(cx + 140, 216, 20, 44, "#f97316");
             px(cx + 144, 220, 12, 36, "#fde047");
             px(cx + 188, 216, 20, 44, "#f97316");
             px(cx + 192, 220, 12, 36, "#fde047");
           }
         } else if (faseAtual === 2) {
-          // 2. Floresta Sombria (Árvores Centenárias em 16-bit)
           const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
           grad.addColorStop(0, "#02140f");
           grad.addColorStop(0.55, "#063729");
@@ -2132,20 +2599,16 @@
           const offArvore = Math.round(cameraX * 0.35) % 480;
           for (let a = -480; a < LARGURA_TELA + 480; a += 480) {
             const ax = a - offArvore;
-            // Tronco com casca texturizada
             px(ax + 80, 120, 56, 400, "#1c1917");
             px(ax + 88, 120, 20, 400, "#292524");
             px(ax + 64, 480, 88, 40, "#1c1917");
-            // Copa frondosa em camadas
             px(ax + 16, 70, 184, 96, "#064e3b");
             px(ax + 32, 42, 152, 60, "#047857");
             px(ax + 52, 24, 112, 36, "#10b981");
-            // Cogumelos brilhantes no tronco
             px(ax + 72, 310, 18, 10, "#2dd4bf");
             px(ax + 126, 240, 20, 10, "#fde047");
           }
         } else if (faseAtual === 3) {
-          // 3. Abismo Cristalino (Caverna de Gelo Facetada)
           const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
           grad.addColorStop(0, "#031321");
           grad.addColorStop(0.55, "#0a334d");
@@ -2158,7 +2621,6 @@
           const offCristal = Math.round(cameraX * 0.32) % 460;
           for (let k = -460; k < LARGURA_TELA + 460; k += 460) {
             const kx = k - offCristal;
-            // Estalactites superiores facetadas
             ctx.fillStyle = "#0e7490";
             ctx.beginPath();
             ctx.moveTo(kx + 30, 0); ctx.lineTo(kx + 80, 185); ctx.lineTo(kx + 130, 0);
@@ -2169,7 +2631,6 @@
             ctx.fill();
           }
         } else if (faseAtual === 4) {
-          // 4. Fortaleza Dracônica (Engrenagens e Fornalhas de Aço)
           const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
           grad.addColorStop(0, "#0d1017");
           grad.addColorStop(0.5, "#1e2430");
@@ -2182,18 +2643,15 @@
             const fx = f - offFort;
             px(fx + 90, 200, 340, 320, "#151921");
             px(fx + 100, 210, 320, 310, "#29303d");
-            // Rebites metálicos
             for (let ry = 224; ry < 500; ry += 48) {
               px(fx + 112, ry, 8, 8, "#64748b");
               px(fx + 398, ry, 8, 8, "#64748b");
             }
-            // Fornalha incandescente
             px(fx + 210, 320, 100, 200, "#090b10");
             px(fx + 222, 334, 76, 186, "#ea580c");
             px(fx + 236, 354, 48, 166, "#fde047");
           }
         } else if (faseAtual === 5) {
-          // 5. Pico das Tempestades (Nuvens de Tempestade e Relâmpagos)
           const relampago = frameContador % 160 < 5;
           const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
           grad.addColorStop(0, relampago ? "#93c5fd" : "#060d24");
@@ -2210,7 +2668,6 @@
             px(wx, wy, 68, 4, "rgba(186, 230, 253, 0.35)");
           }
         } else {
-          // 6. Monte Vulcânico (Cratera em Erupção e Rios de Magma)
           const grad = ctx.createLinearGradient(0, 0, 0, ALTURA_TELA);
           grad.addColorStop(0, "#140303");
           grad.addColorStop(0.5, "#3d0a07");
@@ -2225,7 +2682,6 @@
           ctx.lineTo(vx + 56, 118); ctx.lineTo(vx + 360, 530);
           ctx.fill();
 
-          // Rios de lava escorrendo pelo vulcão
           px(vx - 52, 110, 104, 18, "#f97316");
           px(vx - 16, 128, 22, 180, "#ea580c");
           px(vx - 10, 128, 10, 180, "#fde047");
@@ -2279,10 +2735,8 @@
             corProf = "#bfdbfe"; corTopo = "#3b82f6"; corBase = "#172554"; corTijolo = "#0f172a";
           }
 
-          // Contorno externo escuro 16-bit
           px(pxDraw - 3, pyDraw - 11, p.w + 6, p.h + 14, "#07030c");
 
-          // Face superior 2.5D iluminada
           ctx.fillStyle = corProf;
           ctx.beginPath();
           ctx.moveTo(pxDraw + 8, pyDraw - 9);
@@ -2292,11 +2746,9 @@
           ctx.closePath();
           ctx.fill();
 
-          // Corpo principal e borda superior
           px(pxDraw, pyDraw, p.w, p.h, corBase);
           px(pxDraw, pyDraw, p.w, 10, corTopo);
 
-          // Textura de blocos / pedras 16-bit no interior da plataforma
           for (let by = pyDraw + 16; by < pyDraw + p.h - 8; by += 24) {
             const shiftLinha = ((by - pyDraw) / 24) % 2 === 0 ? 0 : 20;
             for (let bx = pxDraw + 8 + shiftLinha; bx < pxDraw + p.w - 28; bx += 40) {
@@ -2305,20 +2757,17 @@
             }
           }
 
-          // Tufo de musgo / gelo / magma pendente na borda
           for (let mx = pxDraw + 10; mx < pxDraw + p.w - 18; mx += 28) {
             px(mx, pyDraw + 10, 12, 6, corTopo);
             px(mx + 4, pyDraw + 16, 4, 4, corTopo);
           }
 
-          // Detalhes especiais por tipo de plataforma
           if (p.tipo === "mola") {
             const cx = pxDraw + p.w / 2;
             px(cx - 28, pyDraw - 22, 56, 16, "#0b0714");
             px(cx - 24, pyDraw - 20, 48, 12, "#facc15");
             px(cx - 18, pyDraw - 18, 36, 4, "#ffffff");
           } else if (p.tipo === "gelo") {
-            // Brilhos diagonais no gelo
             for (let gx = pxDraw + 16; gx < pxDraw + p.w - 24; gx += 44) {
               px(gx, pyDraw + 14, 14, 4, "#bae6fd");
               px(gx + 6, pyDraw + 18, 14, 4, "#e0f2fe");
@@ -2338,7 +2787,6 @@
           }
         }
 
-        // Gêiseres de lava (Fase 6)
         for (const g of geiseresLava) {
           if (g.timer >= 65 && g.timer < 95) {
             px(g.x, ALTURA_TELA - 54, g.w, 16, "#fde047");
@@ -2363,19 +2811,15 @@
 
           if (ini.tipo === "morcego") {
             const baterAsa = Math.floor(frameContador / 4) % 2 === 0 ? -10 : 8;
-            // Corpo peludo escuro
             px(x + 18, y + 8, 24, 26, "#09040f");
             px(x + 20, y + 10, 20, 22, "#581c87");
             px(x + 24, y + 12, 12, 14, "#7e22ce");
-            // Orelhas pontudas
             px(x + 20, y + 2, 6, 8, "#581c87");
             px(x + 34, y + 2, 6, 8, "#581c87");
-            // Asas membranosas articuladas
             px(x - 2, y + 10 + baterAsa, 22, 10, "#09040f");
             px(x, y + 12 + baterAsa, 18, 6, "#9333ea");
             px(x + 40, y + 10 + baterAsa, 22, 10, "#09040f");
             px(x + 42, y + 12 + baterAsa, 18, 6, "#9333ea");
-            // Olhos brilhantes e presas
             px(x + 23, y + 16, 4, 4, "#fde047");
             px(x + 33, y + 16, 4, 4, "#fde047");
             px(x + 25, y + 24, 3, 4, "#ffffff");
@@ -2388,27 +2832,23 @@
             px(x + 6, y - 16, Math.round((ini.vida / ini.maxVida) * 46), 6, "#ef4444");
           }
 
-          // Contorno geral do guerreiro 16-bit
           px(x + 8, y, 42, 76, "#09040f");
 
           const corArmadura = ini.piscarDano > 0 ? "#ffffff" : (ini.tipo === "escudeiro" ? "#581c87" : "#334155");
           const corLuz = ini.piscarDano > 0 ? "#ffffff" : (ini.tipo === "escudeiro" ? "#a855f7" : "#94a3b8");
 
-          // Elmo detalhado e visor sombrio
           px(x + 14, y + 4, 30, 22, "#64748b");
           px(x + 16, y + 6, 26, 6, "#cbd5e1");
           px(x + 16, y + 14, 26, 6, "#09050f");
-          px(x + 22, y + 15, 4, 4, "#ef4444"); // Olho brilhante no visor
+          px(x + 22, y + 15, 4, 4, "#ef4444");
           px(x + 32, y + 15, 4, 4, "#ef4444");
 
-          // Peitoral com ombreiras
           px(x + 10, y + 26, 38, 34, corArmadura);
-          px(x + 6, y + 26, 12, 14, corLuz); // Ombreira esq
-          px(x + 40, y + 26, 12, 14, corLuz); // Ombreira dir
-          px(x + 22, y + 32, 14, 18, corLuz); // Placa peitoral
+          px(x + 6, y + 26, 12, 14, corLuz);
+          px(x + 40, y + 26, 12, 14, corLuz);
+          px(x + 22, y + 32, 14, 18, corLuz);
 
           if (ini.tipo === "escudeiro") {
-            // Penacho ciano e Escudo Rúnico
             px(x + 22, y - 8, 14, 12, "#2dd4bf");
             if (ini.escudoAtivo) {
               const sx = x + (ini.dir === -1 ? -4 : 44);
@@ -2418,20 +2858,17 @@
               px(sx + 6, y + 34, 4, 10, "#fde047");
             }
           } else if (ini.tipo === "arqueiro") {
-            // Capuz verde florestal e arco composto
             px(x + 12, y + 2, 34, 10, "#15803d");
             px(x + (ini.dir === -1 ? 2 : 48), y + 16, 8, 42, "#d97706");
             px(x + (ini.dir === -1 ? 6 : 46), y + 18, 2, 38, "#f8fafc");
           } else {
-            // Penacho carmesim e espada longa
             px(x + 22, y - 8, 14, 12, "#e11d48");
             const ex = x + (ini.dir === -1 ? 2 : 48);
             px(ex, y + 6, 8, 40, "#e2e8f0");
             px(ex + 2, y + 8, 4, 34, "#ffffff");
-            px(ex - 4, y + 38, 16, 6, "#f59e0b"); // Guarda da espada
+            px(ex - 4, y + 38, 16, 6, "#f59e0b");
           }
 
-          // Grevas / Botas articuladas
           const passo = Math.floor(frameContador / 6) % 2 === 0 ? 0 : 2;
           px(x + 14, y + 60, 12, 16 - passo, "#1e293b");
           px(x + 32, y + 60, 12, 14 + passo, "#1e293b");
@@ -2444,7 +2881,6 @@
           if (c.coletado) continue;
           if (c.x < cameraX - 48 || c.x > cameraX + LARGURA_TELA + 48) continue;
 
-          // Cristal facetado 16-bit
           px(c.x + 8, c.y - 2 + flutuar, 10, 40, "#0b0714");
           px(c.x + 2, c.y + 6 + flutuar, 22, 24, "#0b0714");
           px(c.x + 9, c.y + flutuar, 8, 36, "#0d9488");
@@ -2452,17 +2888,16 @@
           px(c.x + 8, c.y + 10 + flutuar, 8, 10, "#ffffff");
         }
 
-        // Baú do Tesouro 16-bit ornamentado
+        // Baú do Tesouro (com cadeado mágico enquanto o Boss estiver vivo)
         px(bauTesouro.x - 3, bauTesouro.y - 3, 78, 74, "#09040f");
-        px(bauTesouro.x, bauTesouro.y + 20, 72, 48, "#78350f");
-        px(bauTesouro.x + 2, bauTesouro.y, 68, 22, "#b45309");
-        px(bauTesouro.x, bauTesouro.y + 20, 72, 8, "#f59e0b");
-        px(bauTesouro.x + 2, bauTesouro.y, 8, 68, "#fde047");
-        px(bauTesouro.x + 62, bauTesouro.y, 8, 68, "#fde047");
-        px(bauTesouro.x + 28, bauTesouro.y + 14, 16, 22, "#fde047");
+        px(bauTesouro.x, bauTesouro.y + 20, 72, 48, bauTesouro.trancado ? "#334155" : "#78350f");
+        px(bauTesouro.x + 2, bauTesouro.y, 68, 22, bauTesouro.trancado ? "#475569" : "#b45309");
+        px(bauTesouro.x, bauTesouro.y + 20, 72, 8, bauTesouro.trancado ? "#ef4444" : "#f59e0b");
+        px(bauTesouro.x + 2, bauTesouro.y, 8, 68, bauTesouro.trancado ? "#94a3b8" : "#fde047");
+        px(bauTesouro.x + 62, bauTesouro.y, 8, 68, bauTesouro.trancado ? "#94a3b8" : "#fde047");
+        px(bauTesouro.x + 28, bauTesouro.y + 14, 16, 22, bauTesouro.trancado ? "#ef4444" : "#fde047");
         px(bauTesouro.x + 33, bauTesouro.y + 20, 6, 10, "#09040f");
 
-        // Bola de Fogo 16-bit com núcleo incandescente
         for (const f of projeteisDragao) {
           px(f.x - 2, f.y - 2, f.w + 4, f.h + 4, f.critico ? "#0d9488" : "#b91c1c");
           px(f.x, f.y, f.w, f.h, f.critico ? "#2dd4bf" : "#f97316");
@@ -2471,8 +2906,14 @@
         }
 
         for (const fl of projeteisInimigos) {
-          px(fl.x, fl.y, fl.w, fl.h, "#f8fafc");
-          px(fl.vx < 0 ? fl.x : fl.x + fl.w - 8, fl.y - 3, 8, 16, "#ef4444");
+          if (fl.ehMagmaBoss) {
+            px(fl.x - 2, fl.y - 2, fl.w + 4, fl.h + 4, "#7f1d1d");
+            px(fl.x, fl.y, fl.w, fl.h, "#ea580c");
+            px(fl.x + 6, fl.y + 4, fl.w - 12, fl.h - 8, "#fde047");
+          } else {
+            px(fl.x, fl.y, fl.w, fl.h, "#f8fafc");
+            px(fl.vx < 0 ? fl.x : fl.x + fl.w - 8, fl.y - 3, 8, 16, "#ef4444");
+          }
         }
 
         for (const pt of particulas) {
@@ -2519,10 +2960,12 @@
         desenharPlataformas();
         desenharCristaisBauProjeteis();
         desenharInimigos();
+        desenharBoss();
         desenharDragao();
         ctx.restore();
 
         desenharLavaFrente();
+        desenharBarraVidaBossHUD();
 
         ctx.restore();
       }
@@ -2634,4 +3077,4 @@
     });
   </script>
 </body>
-</html>
+</html>ff
